@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { demoSeed } from "./demoSeed.js";
 import { resizeImage } from "./util.js";
+import { getLanguage, t } from "./i18n.js";
 
 // O URL tem de ser só a origem do projeto (https://xxxx.supabase.co). Se for
 // colado com um caminho (p.ex. ".../rest/v1/"), o Supabase responde
@@ -64,10 +65,13 @@ const SEED_COUNTS = (({ vehicles, clients, services }) => ({
 }))(demoSeed());
 export const DEMO_LIMITS = Object.fromEntries(Object.entries(DEMO_EXTRA).map(([k, n]) => [k, SEED_COUNTS[k] + n]));
 
-const LIMIT_NAMES = { vehicles: "veículos", clients: "clientes", services: "revisões" };
 /** Mensagem de limite atingido na demo. */
-export const demoLimitMessage = (table) =>
-  `Na demonstração pode acrescentar até ${DEMO_EXTRA[table]} ${LIMIT_NAMES[table]} aos exemplos. Subscreva para registos ilimitados.`;
+export function demoLimitMessage(table) {
+  const n = DEMO_EXTRA[table];
+  if (table === "vehicles") return t("Na demonstração pode acrescentar até {n} veículos aos exemplos. Subscreva para registos ilimitados.", { n });
+  if (table === "clients") return t("Na demonstração pode acrescentar até {n} clientes aos exemplos. Subscreva para registos ilimitados.", { n });
+  return t("Na demonstração pode acrescentar até {n} revisões aos exemplos. Subscreva para registos ilimitados.", { n });
+}
 
 const demoExpired = (data) => !data?.createdAt || Date.now() - data.createdAt > DEMO_TTL_HOURS * 3600 * 1000;
 
@@ -179,15 +183,28 @@ export const isActive = (sub) => !!sub && ACTIVE_STATUSES.includes(sub.status);
 
 /** Chama uma função do servidor (/api/...) com o token da sessão. */
 export async function api(path, body) {
-  const headers = { "content-type": "application/json" };
+  // A língua vai no pedido: o servidor usa-a no pagamento (Stripe) e no email de boas-vindas.
+  const headers = { "content-type": "application/json", "x-carmaintrack-lang": getLanguage() };
   if (supabase) {
     const { data } = await supabase.auth.getSession();
     if (data.session) headers.authorization = `Bearer ${data.session.access_token}`;
   }
   const res = await fetch(`/api/${path}`, { method: "POST", headers, body: JSON.stringify(body || {}) });
   const json = await res.json().catch(() => ({}));
-  if (!res.ok) throw Object.assign(new Error(json.error || `Erro ${res.status}`), { status: res.status });
+  // As mensagens do servidor vêm em português e são traduzidas aqui (são chaves de tradução).
+  if (!res.ok)
+    throw Object.assign(new Error(json.error ? t(json.error) : t("Erro {status}", { status: res.status })), { status: res.status });
   return json;
+}
+
+/**
+ * Guarda a língua da app na conta (user_metadata.lang), para os emails do
+ * Supabase (recuperar a palavra-passe) saírem na mesma língua.
+ */
+export async function saveUserLanguage(lang) {
+  if (isDemo || !supabase) return;
+  const { error } = await supabase.auth.updateUser({ data: { lang } });
+  if (error) console.warn("Não foi possível guardar a língua na conta:", error.message);
 }
 
 // --- Identificação pela matrícula -------------------------------------------
@@ -331,7 +348,7 @@ export async function addPhoto(vehicle, workshopId, file) {
     const data = demoRead();
     data.photos = data.photos || [];
     if (data.photos.length >= DEMO_PHOTO_LIMIT)
-      throw new Error(`Na demonstração pode juntar até ${DEMO_PHOTO_LIMIT} fotografias. Subscreva para fotografias ilimitadas.`);
+      throw new Error(t("Na demonstração pode juntar até {n} fotografias. Subscreva para fotografias ilimitadas.", { n: DEMO_PHOTO_LIMIT }));
     const url = await resizeImage(file, 1000, "image/jpeg", 0.72);
     const photo = { id: uuid(), vehicle_id: vehicle.id, url, created_at: new Date().toISOString() };
     data.photos.push(photo);

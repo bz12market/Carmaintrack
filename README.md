@@ -186,12 +186,17 @@ Depois de mudar variáveis, faz **Redeploy** da produção.
 3. Em **Authentication → URL Configuration**, define o **Site URL** e junta
    `<endereço>/**` em **Redirect URLs** (usado nos emails de boas-vindas e
    de recuperação da palavra-passe).
-4. Em **Authentication → Emails → Templates**, cola os modelos em português
-   de `supabase/email-templates/`:
-   - **Invite user**: assunto "Bem-vindo ao Carmaintrack: defina a sua
-     palavra-passe", corpo `convite.html`;
-   - **Reset password**: assunto "Carmaintrack: nova palavra-passe", corpo
-     `recuperar-palavra-passe.html`.
+4. Em **Authentication → Emails → Templates**, cola os modelos de
+   `supabase/email-templates/`. Cada um tem o texto nas 6 línguas da app e
+   escolhe a da conta (`{{ .Data.lang }}`, guardada pela app); sem língua
+   guardada usa português de Portugal:
+   - **Invite user**: assunto "Carmaintrack: defina a sua palavra-passe /
+     set your password", corpo `convite.html`;
+   - **Reset password**: assunto "Carmaintrack: nova palavra-passe / new
+     password", corpo `recuperar-palavra-passe.html`.
+
+   O Supabase não deixa o assunto mudar com a língua: por isso fica em
+   português e inglês.
 5. Em **Authentication → Emails → SMTP Settings**, liga um serviço de envio
    (Brevo, Resend, ...). O envio incluído no Supabase só serve para testes:
    envia muito poucos emails por hora.
@@ -253,6 +258,25 @@ por sessão). Para deixar de perguntar:
    certificado: copia `certificado.pem` para a pasta do QZ Tray com o nome
    `override.crt` e reinicia-o (ou usa um certificado comprado à QZ, que
    dispensa este passo).
+
+## Idiomas
+
+A app está em português (Portugal e Brasil), espanhol, inglês, francês e
+alemão. Abre na língua do browser (se o browser estiver numa língua que a app
+não tem, abre em inglês) e cada pessoa pode mudar no seletor da barra lateral,
+em **Definições → Idioma**, no ecrã de entrada, na página inicial e no portal
+do cliente. A escolha fica guardada nesse dispositivo.
+
+- O texto em português de Portugal é a chave: `t("Guardar")`. As traduções
+  estão em `src/locales/<língua>.js`; `pt-BR.js` só tem o que muda face a
+  Portugal. Uma chave sem tradução aparece em português.
+- `npm run i18n` lista as chaves em falta em cada língua e as que já não são
+  usadas.
+- Os nomes do catálogo (filtros, serviços, notas de exemplo) ficam guardados
+  em português e são traduzidos ao mostrar. O que a oficina escreve
+  (observações, nomes, serviços próprios) não é traduzido.
+- As páginas de pagamento do Stripe e os emails de convite e de recuperação
+  usam a língua de quem subscreveu.
 
 ## Próximas fases (ainda não incluídas)
 

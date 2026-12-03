@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { X, Car } from "lucide-react";
 import { STATUS } from "../lib/util.js";
 import { navigate, href } from "../lib/router.js";
+import { t } from "../lib/i18n.js";
 
 export function Button({ variant = "primary", className = "", ...props }) {
   const styles = {
@@ -67,7 +68,7 @@ export function Modal({ title, onClose, children, wide }) {
       >
         <div className="flex items-center justify-between border-b border-line px-5 py-4">
           <h2 className="text-lg font-bold text-ink">{title}</h2>
-          <button onClick={onClose} className="rounded-lg p-1.5 text-muted hover:bg-ink/10" aria-label="Fechar">
+          <button onClick={onClose} className="rounded-lg p-1.5 text-muted hover:bg-ink/10" aria-label={t("Fechar")}>
             <X size={20} />
           </button>
         </div>

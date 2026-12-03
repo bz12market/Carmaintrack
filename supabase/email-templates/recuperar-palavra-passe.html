@@ -1,7 +1,9 @@
 <!-- Modelo de email do Supabase (Authentication > Emails > Templates).
-     {{ .ConfirmationURL }} é substituído pelo Supabase pelo link pessoal. -->
+     {{ .ConfirmationURL }} é substituído pelo Supabase pelo link pessoal.
+     A língua vem da conta ({{ .Data.lang }} = user_metadata.lang, guardada pela
+     app): pt-BR, es, en, fr ou de; qualquer outro valor usa português (Portugal). -->
 <!doctype html>
-<html lang="pt">
+<html>
   <body style="margin:0;padding:0;background:#eef3f2;font-family:Arial,Helvetica,sans-serif;color:#10282f;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef3f2;padding:32px 12px;">
       <tr>
@@ -12,6 +14,62 @@
             </tr>
             <tr>
               <td style="padding:28px;">
+                {{ if eq .Data.lang "pt-BR" }}
+                <h1 style="margin:0 0 12px;font-size:22px;">Definir uma nova senha</h1>
+                <p style="margin:0 0 20px;font-size:15px;line-height:1.5;color:#3d5257;">Recebemos um pedido para alterar a senha da sua conta Carmaintrack. Clique no botão abaixo para escolher uma nova.</p>
+                <p style="margin:0 0 24px;">
+                  <a href="{{ .ConfirmationURL }}"
+                     style="display:inline-block;background:#0f766e;color:#ffffff;text-decoration:none;font-weight:bold;font-size:15px;padding:12px 22px;border-radius:10px;">Escolher nova senha</a>
+                </p>
+                <p style="margin:0 0 8px;font-size:13px;line-height:1.5;color:#5b6f73;">Se você não fez este pedido, ignore este e-mail: a senha atual continua válida.</p>
+                <p style="margin:0;font-size:12px;line-height:1.5;color:#7b8c8f;word-break:break-all;">
+                  Se o botão não funcionar, copie este link no navegador:<br />{{ .ConfirmationURL }}
+                </p>
+                {{ else if eq .Data.lang "es" }}
+                <h1 style="margin:0 0 12px;font-size:22px;">Definir una nueva contraseña</h1>
+                <p style="margin:0 0 20px;font-size:15px;line-height:1.5;color:#3d5257;">Hemos recibido una solicitud para cambiar la contraseña de su cuenta de Carmaintrack. Pulse el botón de abajo para elegir una nueva.</p>
+                <p style="margin:0 0 24px;">
+                  <a href="{{ .ConfirmationURL }}"
+                     style="display:inline-block;background:#0f766e;color:#ffffff;text-decoration:none;font-weight:bold;font-size:15px;padding:12px 22px;border-radius:10px;">Elegir nueva contraseña</a>
+                </p>
+                <p style="margin:0 0 8px;font-size:13px;line-height:1.5;color:#5b6f73;">Si no ha hecho esta solicitud, ignore este correo: la contraseña actual sigue siendo válida.</p>
+                <p style="margin:0;font-size:12px;line-height:1.5;color:#7b8c8f;word-break:break-all;">
+                  Si el botón no funciona, copie este enlace en el navegador:<br />{{ .ConfirmationURL }}
+                </p>
+                {{ else if eq .Data.lang "en" }}
+                <h1 style="margin:0 0 12px;font-size:22px;">Set a new password</h1>
+                <p style="margin:0 0 20px;font-size:15px;line-height:1.5;color:#3d5257;">We received a request to change the password for your Carmaintrack account. Click the button below to choose a new one.</p>
+                <p style="margin:0 0 24px;">
+                  <a href="{{ .ConfirmationURL }}"
+                     style="display:inline-block;background:#0f766e;color:#ffffff;text-decoration:none;font-weight:bold;font-size:15px;padding:12px 22px;border-radius:10px;">Choose a new password</a>
+                </p>
+                <p style="margin:0 0 8px;font-size:13px;line-height:1.5;color:#5b6f73;">If you didn't make this request, please ignore this email: your current password is still valid.</p>
+                <p style="margin:0;font-size:12px;line-height:1.5;color:#7b8c8f;word-break:break-all;">
+                  If the button doesn't work, copy this link into your browser:<br />{{ .ConfirmationURL }}
+                </p>
+                {{ else if eq .Data.lang "fr" }}
+                <h1 style="margin:0 0 12px;font-size:22px;">Définir un nouveau mot de passe</h1>
+                <p style="margin:0 0 20px;font-size:15px;line-height:1.5;color:#3d5257;">Nous avons reçu une demande de modification du mot de passe de votre compte Carmaintrack. Cliquez sur le bouton ci-dessous pour en choisir un nouveau.</p>
+                <p style="margin:0 0 24px;">
+                  <a href="{{ .ConfirmationURL }}"
+                     style="display:inline-block;background:#0f766e;color:#ffffff;text-decoration:none;font-weight:bold;font-size:15px;padding:12px 22px;border-radius:10px;">Choisir un nouveau mot de passe</a>
+                </p>
+                <p style="margin:0 0 8px;font-size:13px;line-height:1.5;color:#5b6f73;">Si vous n'êtes pas à l'origine de cette demande, ignorez cet e-mail : votre mot de passe actuel reste valable.</p>
+                <p style="margin:0;font-size:12px;line-height:1.5;color:#7b8c8f;word-break:break-all;">
+                  Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur :<br />{{ .ConfirmationURL }}
+                </p>
+                {{ else if eq .Data.lang "de" }}
+                <h1 style="margin:0 0 12px;font-size:22px;">Neues Passwort festlegen</h1>
+                <p style="margin:0 0 20px;font-size:15px;line-height:1.5;color:#3d5257;">Wir haben eine Anfrage erhalten, das Passwort Ihres Carmaintrack-Kontos zu ändern. Klicken Sie auf die Schaltfläche unten, um ein neues zu wählen.</p>
+                <p style="margin:0 0 24px;">
+                  <a href="{{ .ConfirmationURL }}"
+                     style="display:inline-block;background:#0f766e;color:#ffffff;text-decoration:none;font-weight:bold;font-size:15px;padding:12px 22px;border-radius:10px;">Neues Passwort wählen</a>
+                </p>
+                <p style="margin:0 0 8px;font-size:13px;line-height:1.5;color:#5b6f73;">Wenn Sie diese Anfrage nicht gestellt haben, ignorieren Sie diese E-Mail: Ihr aktuelles Passwort bleibt gültig.</p>
+                <p style="margin:0;font-size:12px;line-height:1.5;color:#7b8c8f;word-break:break-all;">
+                  Falls die Schaltfläche nicht funktioniert, kopieren Sie diesen Link in Ihren Browser:<br />{{ .ConfirmationURL }}
+                </p>
+                {{ else }}
                 <h1 style="margin:0 0 12px;font-size:22px;">Definir uma nova palavra-passe</h1>
                 <p style="margin:0 0 20px;font-size:15px;line-height:1.5;color:#3d5257;">Recebemos um pedido para alterar a palavra-passe da sua conta Carmaintrack. Carregue no botão abaixo para escolher uma nova.</p>
                 <p style="margin:0 0 24px;">
@@ -22,6 +80,7 @@
                 <p style="margin:0;font-size:12px;line-height:1.5;color:#7b8c8f;word-break:break-all;">
                   Se o botão não funcionar, copie este link para o navegador:<br />{{ .ConfirmationURL }}
                 </p>
+                {{ end }}
               </td>
             </tr>
           </table>

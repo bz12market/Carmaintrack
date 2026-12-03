@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { LABEL_SIZES, customSizeError, customSizes, isVertical } from "./Label.jsx";
 import { Button, Field } from "./ui.jsx";
+import { t } from "../lib/i18n.js";
 
 /** Retângulo proporcional ao tamanho da etiqueta (pré-visualização). */
 function Shape({ w, h, max = 44 }) {
@@ -30,7 +31,7 @@ export default function LabelSizes({ value, onChange }) {
     const invalid = customSizeError(w, h);
     if (invalid) return setErr(invalid);
     if ([...LABEL_SIZES, ...shown].some((s) => s.w === w && s.h === h))
-      return setErr(`O tamanho ${w} × ${h} mm já existe na lista.`);
+      return setErr(t("O tamanho {w} × {h} mm já existe na lista.", { w, h }));
     onChange([...list, { w, h, name: draft.name.trim().slice(0, 40) }]);
     setDraft({ w: "", h: "", name: "" });
   }
@@ -49,13 +50,13 @@ export default function LabelSizes({ value, onChange }) {
               <Shape w={s.w} h={s.h} max={32} />
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-semibold text-ink">{s.name}</p>
-                <p className="truncate text-xs text-muted">{s.hint}</p>
+                <p className="truncate text-xs text-muted">{t(s.hint)}</p>
               </div>
               <button
                 type="button"
                 onClick={() => remove(s)}
                 className="rounded-lg p-1.5 text-subtle hover:bg-danger/10 hover:text-danger"
-                aria-label={`Remover ${s.name}`}
+                aria-label={t("Remover {name}", { name: s.name })}
               >
                 <Trash2 size={16} />
               </button>
@@ -63,12 +64,12 @@ export default function LabelSizes({ value, onChange }) {
           ))}
         </ul>
       ) : (
-        <p className="text-sm text-muted">Ainda não há tamanhos personalizados.</p>
+        <p className="text-sm text-muted">{t("Ainda não há tamanhos personalizados.")}</p>
       )}
 
       <div className="rounded-xl border border-line bg-field p-3">
         <div className="grid items-end gap-3 sm:grid-cols-[1fr_1fr_2fr_auto_auto]">
-          <Field label="Largura (mm)">
+          <Field label={t("Largura (mm)")}>
             <input
               className="input"
               inputMode="decimal"
@@ -77,7 +78,7 @@ export default function LabelSizes({ value, onChange }) {
               onChange={(e) => setDraft({ ...draft, w: e.target.value })}
             />
           </Field>
-          <Field label="Altura (mm)">
+          <Field label={t("Altura (mm)")}>
             <input
               className="input"
               inputMode="decimal"
@@ -86,22 +87,24 @@ export default function LabelSizes({ value, onChange }) {
               onChange={(e) => setDraft({ ...draft, h: e.target.value })}
             />
           </Field>
-          <Field label="Nome (opcional)">
+          <Field label={t("Nome (opcional)")}>
             <input
               className="input"
-              placeholder="Ex.: Rolo da Zebra"
+              placeholder={t("Ex.: Rolo da Zebra")}
               value={draft.name}
               onChange={(e) => setDraft({ ...draft, name: e.target.value })}
             />
           </Field>
           <span className="hidden sm:block">{dw > 0 && dh > 0 ? <Shape w={dw} h={dh} /> : <Shape w={1} h={1} />}</span>
           <Button variant="ghost" onClick={add}>
-            <Plus size={16} /> Adicionar
+            <Plus size={16} /> {t("Adicionar")}
           </Button>
         </div>
         {dw > 0 && dh > 0 && !err && (
           <p className="mt-2 text-xs text-muted">
-            Etiqueta {isVertical({ w: dw, h: dh }) ? "vertical" : "horizontal"}: largura × altura tal como sai da impressora.
+            {isVertical({ w: dw, h: dh })
+              ? t("Etiqueta vertical: largura × altura tal como sai da impressora.")
+              : t("Etiqueta horizontal: largura × altura tal como sai da impressora.")}
           </p>
         )}
         {err && <p className="mt-2 text-xs font-medium text-danger">{err}</p>}

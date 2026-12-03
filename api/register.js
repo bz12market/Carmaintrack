@@ -9,7 +9,7 @@
 // O webhook também cria a conta (por convite, com email) quando o checkout
 // termina; enquanto ninguém tiver entrado nessa conta, esta página continua a
 // poder definir a palavra-passe ("pending").
-import { HttpError, findUserByEmail, getAdmin, handle, json, readJson } from "./_lib.js";
+import { HttpError, findUserByEmail, getAdmin, handle, json, readJson, requestLang } from "./_lib.js";
 import { accountFor, alreadyExists, ensureWorkshop, isUnusedInvite, linkSubscription, paidSession } from "./_account.js";
 
 function readPassword(body) {
@@ -19,14 +19,19 @@ function readPassword(body) {
 }
 
 /** Define a palavra-passe numa conta criada por convite e confirma o email. */
-async function activateInvited(user, password) {
-  const { error } = await getAdmin().auth.admin.updateUserById(user.id, { password, email_confirm: true });
+async function activateInvited(user, password, lang) {
+  const { error } = await getAdmin().auth.admin.updateUserById(user.id, {
+    password,
+    email_confirm: true,
+    user_metadata: { ...(user.user_metadata || {}), lang },
+  });
   if (error) throw error;
 }
 
 export const POST = handle(async (request) => {
   const body = await readJson(request);
   const admin = getAdmin();
+  const lang = requestLang(request);
   const { sub, email } = await paidSession(body.session_id);
   const { registered, user, pending } = await accountFor(sub, email);
 
@@ -42,7 +47,7 @@ export const POST = handle(async (request) => {
 
   // Conta criada pelo webhook (convite) e ainda por usar: define a palavra-passe aqui.
   if (pending) {
-    await activateInvited(user, readPassword(body));
+    await activateInvited(user, readPassword(body), lang);
     if (!registered) await linkSubscription(user.id, sub);
     await ensureWorkshop(user.id, body.workshop_name);
     return json(200, { email });
@@ -57,12 +62,12 @@ export const POST = handle(async (request) => {
 
   const password = readPassword(body);
   let userId;
-  const { data, error } = await admin.auth.admin.createUser({ email, password, email_confirm: true });
+  const { data, error } = await admin.auth.admin.createUser({ email, password, email_confirm: true, user_metadata: { lang } });
   if (error) {
     // O webhook criou a conta por convite entre a leitura e agora.
     const invited = alreadyExists(error) ? await findUserByEmail(admin, email) : null;
     if (!invited || !isUnusedInvite(invited)) throw error;
-    await activateInvited(invited, password);
+    await activateInvited(invited, password, lang);
     userId = invited.id;
   } else {
     userId = data.user.id;

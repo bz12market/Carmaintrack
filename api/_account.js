@@ -17,7 +17,9 @@ export async function paidSession(sessionId) {
   if (!["active", "trialing"].includes(sub.status)) throw new HttpError(402, "A subscrição não está ativa.");
   const email = (session.customer_details?.email || session.customer_email || "").trim().toLowerCase();
   if (!email) throw new HttpError(400, "O pagamento não tem email associado.");
-  return { sub, email };
+  // Língua em que a pessoa estava na app ao pagar (api/checkout.js).
+  const lang = session.metadata?.lang || sub.metadata?.lang || "";
+  return { sub, email, lang };
 }
 
 /**
@@ -81,7 +83,7 @@ export async function provisionFromCheckout(sessionId, origin) {
     if (err instanceof HttpError) return "ignorado";
     throw err;
   }
-  const { sub, email } = paid;
+  const { sub, email, lang } = paid;
   const { registered, user } = await accountFor(sub, email);
   if (registered) return "já associada";
 
@@ -91,7 +93,11 @@ export async function provisionFromCheckout(sessionId, origin) {
     return "associada a conta existente";
   }
 
-  const { data, error } = await getAdmin().auth.admin.inviteUserByEmail(email, { redirectTo: `${origin}/app` });
+  // "lang" fica em user_metadata e escolhe a língua do email (supabase/email-templates).
+  const { data, error } = await getAdmin().auth.admin.inviteUserByEmail(email, {
+    redirectTo: `${origin}/app`,
+    data: { lang: lang || "pt-PT" },
+  });
   if (error) {
     // A página de registo criou a conta entretanto: ela própria trata da ligação.
     if (alreadyExists(error)) return "criada pelo registo";

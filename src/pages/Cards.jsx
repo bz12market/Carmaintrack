@@ -7,17 +7,18 @@ import { Empty, Link, Plate } from "../components/ui.jsx";
 import Label, { allSizes, isVertical } from "../components/Label.jsx";
 import { readLabelPrefs, saveLabelPrefs } from "../lib/labelPrefs.js";
 import { directPrintReady, printLabelsDirect, readPrintPrefs, waitForLabels } from "../lib/directPrint.js";
+import { t, tn } from "../lib/i18n.js";
 
 
 function Choice({ value, onChange, options }) {
   return (
     <div className="flex flex-wrap gap-1.5">
-      {options.map(([k, l]) => (
+      {options.map(([id, l]) => (
         <button
-          key={k}
+          key={id}
           type="button"
-          onClick={() => onChange(k)}
-          className={`rounded-full px-3 py-1.5 text-xs font-semibold ${value === k ? "bg-brand text-on-brand" : "bg-ink/5 text-ink-2"}`}
+          onClick={() => onChange(id)}
+          className={`rounded-full px-3 py-1.5 text-xs font-semibold ${value === id ? "bg-brand text-on-brand" : "bg-ink/5 text-ink-2"}`}
         >
           {l}
         </button>
@@ -55,7 +56,7 @@ export default function Cards() {
         !needle ||
         [v.plate.replace(/-/g, ""), v.make, v.model, clientOf(v)?.name]
           .filter(Boolean)
-          .some((t) => t.toLowerCase().includes(needle))
+          .some((x) => x.toLowerCase().includes(needle))
     );
   const chosen = data.vehicles.filter((v) => selected.has(v.id));
   const copies = Math.max(1, Math.min(20, prefs.copies || 1));
@@ -74,7 +75,7 @@ export default function Cards() {
     try {
       const nodes = await waitForLabels(directRef.current);
       const { printer, count } = await printLabelsDirect(nodes, { size, mode: prefs.mode, copies });
-      setPrinting({ ok: `${count} etiqueta${count === 1 ? "" : "s"} enviada${count === 1 ? "" : "s"} para ${printer}.` });
+      setPrinting({ ok: tn(count, "{n} etiqueta enviada para {printer}.", "{n} etiquetas enviadas para {printer}.", { printer }) });
     } catch (err) {
       setPrinting({ error: err.message || String(err) });
     }
@@ -100,7 +101,7 @@ export default function Cards() {
     a.click();
   }
 
-  if (data.vehicles.length === 0) return <Empty title="Ainda não há veículos" />;
+  if (data.vehicles.length === 0) return <Empty title={t("Ainda não há veículos")} />;
 
   // Rolo: cada etiqueta é uma página com o tamanho exato da etiqueta.
   // A4: etiquetas lado a lado numa folha de autocolantes.
@@ -119,61 +120,60 @@ export default function Cards() {
 
       <div className="print:hidden space-y-5">
         <p className="text-sm text-muted">
-          Cada veículo tem um código QR único que abre o seu histórico digital. Imprima a etiqueta e cole-a no interior do
-          para-brisas, em vez do autocolante de papel, ou entregue-a como cartão.
+          {t("Cada veículo tem um código QR único que abre o seu histórico digital. Imprima a etiqueta e cole-a no interior do para-brisas, em vez do autocolante de papel, ou entregue-a como cartão.")}
         </p>
 
         <section className="card grid gap-4 p-4 lg:grid-cols-2">
           <div className="space-y-3">
             <div>
-              <span className="label">Tipo de impressora</span>
+              <span className="label">{t("Tipo de impressora")}</span>
               <Choice
                 value={prefs.mode}
                 onChange={(mode) => setPrefs({ mode })}
                 options={[
-                  ["mono", "Térmica (preto e branco)"],
-                  ["color", "A cores"],
+                  ["mono", t("Térmica (preto e branco)")],
+                  ["color", t("A cores")],
                 ]}
               />
             </div>
             <div>
-              <span className="label">Papel</span>
+              <span className="label">{t("Papel")}</span>
               <Choice
                 value={prefs.paper}
                 onChange={(paper) => setPrefs({ paper })}
                 options={[
-                  ["roll", "Rolo de etiquetas"],
-                  ["a4", "Folha A4 de autocolantes"],
+                  ["roll", t("Rolo de etiquetas")],
+                  ["a4", t("Folha A4 de autocolantes")],
                 ]}
               />
             </div>
           </div>
           <div className="space-y-3">
             <div>
-              <span className="label">Tamanho da etiqueta</span>
+              <span className="label">{t("Tamanho da etiqueta")}</span>
               <select className="input" value={prefs.size} onChange={(e) => setPrefs({ size: e.target.value })}>
                 {[
-                  ["Horizontais", sizes.filter((s) => !s.custom && !isVertical(s))],
-                  ["Verticais", sizes.filter((s) => !s.custom && isVertical(s))],
-                  ["Personalizados", sizes.filter((s) => s.custom)],
+                  [t("Horizontais"), sizes.filter((s) => !s.custom && !isVertical(s))],
+                  [t("Verticais"), sizes.filter((s) => !s.custom && isVertical(s))],
+                  [t("Personalizados"), sizes.filter((s) => s.custom)],
                 ]
                   .filter(([, list]) => list.length)
                   .map(([group, list]) => (
                     <optgroup key={group} label={group}>
                       {list.map((s) => (
                         <option key={s.id} value={s.id}>
-                          {s.name} — {s.hint}
+                          {s.name} — {t(s.hint)}
                         </option>
                       ))}
                     </optgroup>
                   ))}
               </select>
               <Link to="/personalizar#etiquetas" className="mt-1 inline-block text-xs font-medium text-brand hover:underline">
-                + Criar um tamanho personalizado
+                {t("+ Criar um tamanho personalizado")}
               </Link>
             </div>
             <div>
-              <span className="label">Cópias por veículo</span>
+              <span className="label">{t("Cópias por veículo")}</span>
               <input
                 className="input w-24"
                 type="number"
@@ -187,16 +187,16 @@ export default function Cards() {
           <p className="flex gap-2 rounded-xl bg-info/10 p-3 text-xs text-info lg:col-span-2">
             <Info size={16} className="shrink-0" />
             {prefs.paper === "roll"
-              ? `Na janela de impressão escolha a impressora de etiquetas, papel ${size.w} × ${size.h} mm, margens "Nenhuma", escala 100% e desative "Cabeçalhos e rodapés".`
-              : 'Na janela de impressão escolha papel A4, escala 100% e desative "Cabeçalhos e rodapés". Use folhas de autocolantes para exterior/vidro.'}
-            {prefs.mode === "mono" && " As impressoras térmicas só imprimem a preto: este modo evita fundos escuros."}
+              ? t("Na janela de impressão escolha a impressora de etiquetas, papel {w} × {h} mm, margens \"Nenhuma\", escala 100% e desative \"Cabeçalhos e rodapés\".", { w: size.w, h: size.h })
+              : t("Na janela de impressão escolha papel A4, escala 100% e desative \"Cabeçalhos e rodapés\". Use folhas de autocolantes para exterior/vidro.")}
+            {prefs.mode === "mono" && ` ${t("As impressoras térmicas só imprimem a preto: este modo evita fundos escuros.")}`}
           </p>
         </section>
 
         <div className="flex flex-col gap-2 sm:flex-row">
           <div className="relative flex-1">
             <Search className="absolute top-1/2 left-3 -translate-y-1/2 text-subtle" size={18} />
-            <input className="input pl-10" placeholder="Pesquisar" value={q} onChange={(e) => setQ(e.target.value)} />
+            <input className="input pl-10" placeholder={t("Pesquisar")} value={q} onChange={(e) => setQ(e.target.value)} />
           </div>
           <button
             type="button"
@@ -204,21 +204,21 @@ export default function Cards() {
             disabled={toPrint.length === 0 || printing?.busy}
             className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-on-brand disabled:opacity-50"
           >
-            {printing?.busy ? <Loader2 size={16} className="animate-spin" /> : <Printer size={16} />} Imprimir{" "}
-            {toPrint.length || ""} etiqueta{toPrint.length === 1 ? "" : "s"}
+            {printing?.busy ? <Loader2 size={16} className="animate-spin" /> : <Printer size={16} />}{" "}
+            {toPrint.length ? tn(toPrint.length, "Imprimir {n} etiqueta", "Imprimir {n} etiquetas") : t("Imprimir etiquetas")}
           </button>
         </div>
         <p className="-mt-2 text-xs text-muted">
           {direct ? (
             <>
-              Envio direto para <b className="text-ink">{printPrefs.printer}</b>, sem janela de impressão.
+              {t("Envio direto para {printer}, sem janela de impressão.", { printer: printPrefs.printer })}
             </>
           ) : (
             <>
-              Abre a janela de impressão do browser.{" "}
+              {t("Abre a janela de impressão do browser.")}{" "}
               {prefs.paper === "roll" && (
                 <Link to="/personalizar#impressao" className="font-medium text-brand hover:underline">
-                  Ligar a impressão direta
+                  {t("Ligar a impressão direta")}
                 </Link>
               )}
             </>
@@ -233,7 +233,7 @@ export default function Cards() {
           <div className="flex flex-wrap items-center gap-2 rounded-xl bg-danger/10 px-3 py-2 text-sm text-danger">
             <AlertTriangle size={16} /> <span className="flex-1">{printing.error}</span>
             <button type="button" onClick={() => window.print()} className="font-semibold underline">
-              Usar a janela de impressão
+              {t("Usar a janela de impressão")}
             </button>
           </div>
         )}
@@ -253,7 +253,7 @@ export default function Cards() {
                   download(v);
                 }}
                 className="rounded-lg p-1.5 text-muted hover:bg-ink/10"
-                title="Descarregar QR (PNG)"
+                title={t("Descarregar QR (PNG)")}
               >
                 <Download size={16} />
               </button>
@@ -263,7 +263,7 @@ export default function Cards() {
 
         {chosen.length > 0 && (
           <div>
-            <h2 className="mb-3 text-sm font-bold tracking-wide text-muted uppercase">Pré-visualização (tamanho real)</h2>
+            <h2 className="mb-3 text-sm font-bold tracking-wide text-muted uppercase">{t("Pré-visualização (tamanho real)")}</h2>
             <div className="flex flex-wrap gap-4 overflow-x-auto rounded-2xl bg-[#e2e8f0] p-4">
               {chosen.map((v) => (
                 <Label key={v.id} vehicle={v} workshop={data.workshop} status={statuses[v.id]} size={size} mode={prefs.mode} />

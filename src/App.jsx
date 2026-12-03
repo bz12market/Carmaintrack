@@ -20,6 +20,7 @@ import Settings from "./pages/Settings.jsx";
 import Landing from "./pages/Landing.jsx";
 import Register from "./pages/Register.jsx";
 import { SetPassword, SubscriptionRequired } from "./pages/Account.jsx";
+import { t, useLanguage } from "./lib/i18n.js";
 
 const PORTAL = /^\/v\/([A-Za-z0-9]+)\/?$/;
 
@@ -118,6 +119,13 @@ function AdminApp({ path, url }) {
     return () => clearInterval(timer);
   }, [refresh]);
 
+  // A língua escolhida segue para a conta (emails do Supabase na mesma língua).
+  const lang = useLanguage();
+  const savedLang = session?.user?.user_metadata?.lang;
+  useEffect(() => {
+    if (session?.user?.id && savedLang !== lang) db.saveUserLanguage(lang);
+  }, [session?.user?.id, savedLang, lang]);
+
   const userId = session?.user?.id || (session ? "demo" : null);
   useEffect(() => {
     if (userId) refresh();
@@ -181,14 +189,14 @@ function AdminApp({ path, url }) {
   if (error)
     return (
       <div className="mx-auto max-w-md p-6 pt-24 text-center">
-        <p className="font-semibold text-danger">Não foi possível carregar os dados.</p>
+        <p className="font-semibold text-danger">{t("Não foi possível carregar os dados.")}</p>
         <p className="mt-2 text-sm text-muted">{error}</p>
-        <p className="mt-2 text-sm text-subtle">Confirma que correste o supabase/schema.sql no teu projeto.</p>
+        <p className="mt-2 text-sm text-subtle">{t("Confirma que correste o supabase/schema.sql no teu projeto.")}</p>
         <button className="mt-6 mr-4 text-sm text-muted underline" onClick={() => db.signOut().then(() => go("/entrar"))}>
-          Sair
+          {t("Sair")}
         </button>
         <button className="mt-6 text-sm text-brand underline" onClick={refresh}>
-          Tentar de novo
+          {t("Tentar de novo")}
         </button>
       </div>
     );

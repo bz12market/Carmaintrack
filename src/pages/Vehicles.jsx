@@ -3,13 +3,14 @@ import { Search, Car, Plus } from "lucide-react";
 import { useStore } from "../lib/store.js";
 import { fmtKm, vehicleName } from "../lib/util.js";
 import { Link, StatusBadge, VehiclePhoto, Plate, Empty, Button } from "../components/ui.jsx";
+import { k, t, tn } from "../lib/i18n.js";
 
 const FILTERS = [
-  ["all", "Todos"],
-  ["overdue", "Atrasados"],
-  ["soon", "A vencer"],
-  ["ok", "Em dia"],
-  ["none", "Sem revisão"],
+  ["all", k("Todos")],
+  ["overdue", k("Atrasados")],
+  ["soon", k("A vencer")],
+  ["ok", k("Em dia")],
+  ["none", k("Sem revisão")],
 ];
 
 export default function Vehicles() {
@@ -25,7 +26,7 @@ export default function Vehicles() {
         !needle ||
         [v.plate.replace(/-/g, ""), v.make, v.model, clientOf(v)?.name, clientOf(v)?.phone]
           .filter(Boolean)
-          .some((t) => String(t).toLowerCase().includes(needle))
+          .some((x) => String(x).toLowerCase().includes(needle))
     )
     .sort((a, b) => a.plate.localeCompare(b.plate));
 
@@ -34,34 +35,34 @@ export default function Vehicles() {
       <div className="flex flex-col gap-3 sm:flex-row">
         <div className="relative flex-1">
           <Search className="absolute top-1/2 left-3 -translate-y-1/2 text-subtle" size={18} />
-          <input className="input pl-10" placeholder="Pesquisar" value={q} onChange={(e) => setQ(e.target.value)} />
+          <input className="input pl-10" placeholder={t("Pesquisar")} value={q} onChange={(e) => setQ(e.target.value)} />
         </div>
         <Button onClick={() => openRecord()}>
-          <Plus size={16} /> Novo veículo
+          <Plus size={16} /> {t("Novo veículo")}
         </Button>
       </div>
       <div className="flex gap-1.5 overflow-x-auto">
-        {FILTERS.map(([k, l]) => (
+        {FILTERS.map(([id, l]) => (
           <button
-            key={k}
-            onClick={() => setFilter(k)}
+            key={id}
+            onClick={() => setFilter(id)}
             className={`shrink-0 rounded-full px-3 py-2 text-xs font-semibold ${
-              filter === k ? "bg-brand text-on-brand" : "bg-ink/5 text-muted"
+              filter === id ? "bg-brand text-on-brand" : "bg-ink/5 text-muted"
             }`}
           >
-            {l}
+            {t(l)}
           </button>
         ))}
       </div>
 
       {data.vehicles.length === 0 ? (
-        <Empty icon={Car} title="Ainda não há veículos">
+        <Empty icon={Car} title={t("Ainda não há veículos")}>
           <Button className="mt-3" onClick={() => openRecord()}>
-            Novo veículo
+            {t("Novo veículo")}
           </Button>
         </Empty>
       ) : list.length === 0 ? (
-        <Empty icon={Search} title="Nenhum resultado" />
+        <Empty icon={Search} title={t("Nenhum resultado")} />
       ) : (
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {list.map((v) => {
@@ -77,12 +78,10 @@ export default function Vehicles() {
                 </div>
                 <div className="space-y-1 p-3 text-sm">
                   <p className="truncate font-medium text-ink">{vehicleName(v) || "—"}</p>
-                  <p className="truncate text-muted">{c?.name || "Sem proprietário"}</p>
+                  <p className="truncate text-muted">{c?.name || t("Sem proprietário")}</p>
                   <p className="flex justify-between text-xs text-subtle">
                     <span>{fmtKm(v.current_km)}</span>
-                    <span>
-                      {st.count} serviço{st.count === 1 ? "" : "s"}
-                    </span>
+                    <span>{tn(st.count, "{n} serviço", "{n} serviços")}</span>
                   </p>
                 </div>
               </Link>

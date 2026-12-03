@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Search, Users, UserPlus, Phone, Mail, Car } from "lucide-react";
 import { useStore } from "../lib/store.js";
 import { Link, Empty, Button } from "../components/ui.jsx";
+import { k, t, tn } from "../lib/i18n.js";
 
 export default function Clients() {
   const { data, openClient } = useStore();
@@ -15,7 +16,7 @@ export default function Clients() {
         !needle ||
         [c.name, c.phone, c.email, ...vehiclesOf(c).map((v) => v.plate.replace(/-/g, ""))]
           .filter(Boolean)
-          .some((t) => String(t).toLowerCase().replace(/\s/g, "").includes(needle.replace(/\s/g, "")))
+          .some((x) => String(x).toLowerCase().replace(/\s/g, "").includes(needle.replace(/\s/g, "")))
     )
     .sort((a, b) => a.name.localeCompare(b.name));
 
@@ -26,24 +27,24 @@ export default function Clients() {
           <Search className="absolute top-1/2 left-3 -translate-y-1/2 text-subtle" size={18} />
           <input
             className="input pl-10"
-            placeholder="Pesquisar por nome, telefone, email ou matrícula"
+            placeholder={t("Pesquisar por nome, telefone, email ou matrícula")}
             value={q}
             onChange={(e) => setQ(e.target.value)}
           />
         </div>
         <Button onClick={() => openClient()}>
-          <UserPlus size={16} /> Novo cliente
+          <UserPlus size={16} /> {t("Novo cliente")}
         </Button>
       </div>
 
       {data.clients.length === 0 ? (
-        <Empty icon={Users} title="Ainda não há clientes">
+        <Empty icon={Users} title={t("Ainda não há clientes")}>
           <Button className="mt-3" onClick={() => openClient()}>
-            Novo cliente
+            {t("Novo cliente")}
           </Button>
         </Empty>
       ) : list.length === 0 ? (
-        <Empty icon={Search} title="Nenhum resultado" />
+        <Empty icon={Search} title={t("Nenhum resultado")} />
       ) : (
         <div className="card divide-y divide-line">
           {list.map((c) => {

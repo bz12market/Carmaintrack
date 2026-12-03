@@ -1,5 +1,8 @@
 // Dados de exemplo para o modo demonstração. As datas são relativas a hoje
 // para que os estados (em dia / a vencer / atrasado) façam sempre sentido.
+// Os textos ficam em português (k) e são traduzidos ao mostrar, como os
+// nomes guardados pelas oficinas; o nome da oficina é traduzido ao criar.
+import { k, t } from "./i18n.js";
 
 const day = (offset) => {
   const d = new Date();
@@ -28,7 +31,7 @@ export function demoSeed() {
     vehicle_id,
     date,
     km,
-    title: "Mudança de óleo",
+    title: k("Mudança de óleo"),
     oil,
     filters,
     extras: [],
@@ -42,8 +45,8 @@ export function demoSeed() {
   return {
     workshop: {
       id: "demo-workshop",
-      name: "Oficina Exemplo",
-      tagline: "Manutenção auto desde 1998",
+      name: t("Oficina Exemplo"),
+      tagline: t("Manutenção auto desde 1998"),
       logo_url: "",
       primary_color: "#0f766e",
       theme: null,
@@ -70,35 +73,35 @@ export function demoSeed() {
     services: [
       s("s1", "v1", day(-530), 31400, "Elf Evolution 900 SXR 5W-30", ["Filtro de óleo"], 46400, day(-165)),
       s("s2", "v1", day(-310), 46400, "Elf Evolution 900 SXR 5W-30", ["Filtro de óleo", "Filtro de ar"], 61400, day(-45), {
-        title: "Revisão",
-        notes: "Revisão completa: óleo e filtros, travões, suspensão e níveis verificados.",
+        title: k("Revisão"),
+        notes: k("Revisão completa: óleo e filtros, travões, suspensão e níveis verificados."),
         extras: [
-          { name: "Travões", note: "pastilhas da frente a 40%, discos em bom estado" },
-          { name: "Suspensão", note: "amortecedores e casquilhos em bom estado" },
-          { name: "Arrefecimento", note: "líquido atestado" },
-          { name: "Limpa-vidros", note: "escovas substituídas" },
+          { name: k("Travões"), note: k("pastilhas da frente a 40%, discos em bom estado") },
+          { name: k("Suspensão"), note: k("amortecedores e casquilhos em bom estado") },
+          { name: k("Arrefecimento"), note: k("líquido atestado") },
+          { name: k("Limpa-vidros"), note: k("escovas substituídas") },
         ],
       }),
       s("s3", "v2", day(-420), 7600, "Selenia K Pure Energy 0W-30", ["Filtro de óleo"], 22600, day(-55)),
       s("s4", "v2", day(-20), 22600, "Selenia K Pure Energy 0W-30", ["Filtro de óleo", "Filtro de habitáculo"], 37600, day(345), {
         extras: [
-          { name: "Ar condicionado", note: "carga de gás e desinfeção" },
-          { name: "Bateria", note: "testada, 92%" },
+          { name: k("Ar condicionado"), note: k("carga de gás e desinfeção") },
+          { name: k("Bateria"), note: k("testada, 92%") },
         ],
       }),
       s("s5", "v3", day(-340), 103900, "Castrol Edge 5W-30 LL", ["Filtro de óleo", "Filtro de combustível"], 118900, day(25), {
-        title: "Revisão",
+        title: k("Revisão"),
         extras: [
-          { name: "Diagnóstico", note: "aviso de manutenção reposto" },
-          { name: "Pneus", note: "dianteiros substituídos, pressões verificadas" },
-          { name: "Alinhamento e equilibragem", note: "feito" },
+          { name: k("Diagnóstico"), note: k("aviso de manutenção reposto") },
+          { name: k("Pneus"), note: k("dianteiros substituídos, pressões verificadas") },
+          { name: k("Alinhamento e equilibragem"), note: k("feito") },
         ],
       }),
       s("s6", "v4", day(-200), 89000, "Total Quartz Ineo 0W-30", ["Filtro de óleo", "Filtro de ar", "Filtro de combustível"], 104000, day(165), {
-        title: "Revisão",
+        title: k("Revisão"),
         extras: [
-          { name: "Velas / ignição", note: "4 velas substituídas" },
-          { name: "Luzes", note: "todas a funcionar" },
+          { name: k("Velas / ignição"), note: k("4 velas substituídas") },
+          { name: k("Luzes"), note: k("todas a funcionar") },
         ],
       }),
     ],

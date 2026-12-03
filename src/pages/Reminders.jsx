@@ -3,6 +3,7 @@ import { BellOff, MessageCircle, Phone, CheckCircle2 } from "lucide-react";
 import { useStore } from "../lib/store.js";
 import { fmtDate, fmtKm, reminderText, vehicleName, waLink } from "../lib/util.js";
 import { Button, Empty, Link, Plate, StatusBadge, VehiclePhoto } from "../components/ui.jsx";
+import { t, tn } from "../lib/i18n.js";
 
 // Guarda (só neste browser) quando foi enviado o último lembrete de cada veículo.
 const SENT_KEY = "carmaintrack-reminders-sent";
@@ -44,18 +45,18 @@ export default function Reminders() {
   return (
     <div className="space-y-4">
       <p className="text-sm text-muted">
-        Veículos com a revisão atrasada ou a menos de {fmtKm(data.workshop.warn_km)} / {data.workshop.warn_days} dias.
-        O lembrete abre o WhatsApp com a mensagem já escrita e o link do histórico.
+        {t("Veículos com a revisão atrasada ou a menos de {km} / {days} dias.", { km: fmtKm(data.workshop.warn_km), days: data.workshop.warn_days })}{" "}
+        {t("O lembrete abre o WhatsApp com a mensagem já escrita e o link do histórico.")}
       </p>
       <div className="flex gap-1.5">
         {[
-          ["pending", `Por enviar (${due.filter((v) => !lastSent(v)).length})`],
-          ["sent", `Enviados (${due.filter((v) => lastSent(v)).length})`],
-        ].map(([k, l]) => (
+          ["pending", t("Por enviar ({n})", { n: due.filter((v) => !lastSent(v)).length })],
+          ["sent", t("Enviados ({n})", { n: due.filter((v) => lastSent(v)).length })],
+        ].map(([id, l]) => (
           <button
-            key={k}
-            onClick={() => setTab(k)}
-            className={`rounded-full px-3 py-2 text-xs font-semibold ${tab === k ? "bg-brand text-on-brand" : "bg-ink/5 text-muted"}`}
+            key={id}
+            onClick={() => setTab(id)}
+            className={`rounded-full px-3 py-2 text-xs font-semibold ${tab === id ? "bg-brand text-on-brand" : "bg-ink/5 text-muted"}`}
           >
             {l}
           </button>
@@ -63,8 +64,8 @@ export default function Reminders() {
       </div>
 
       {list.length === 0 ? (
-        <Empty icon={tab === "pending" ? CheckCircle2 : BellOff} title={tab === "pending" ? "Tudo em dia!" : "Nenhum lembrete enviado"}>
-          {tab === "pending" && "Não há lembretes por enviar neste momento."}
+        <Empty icon={tab === "pending" ? CheckCircle2 : BellOff} title={tab === "pending" ? t("Tudo em dia!") : t("Nenhum lembrete enviado")}>
+          {tab === "pending" && t("Não há lembretes por enviar neste momento.")}
         </Empty>
       ) : (
         <div className="space-y-3">
@@ -82,12 +83,15 @@ export default function Reminders() {
                       <StatusBadge status={st.status} />
                     </div>
                     <p className="truncate text-sm text-muted">
-                      {vehicleName(v)} · {c?.name || "sem proprietário"}
+                      {vehicleName(v)} · {c?.name || t("sem proprietário")}
                     </p>
                     <p className="text-xs text-subtle">
-                      Próxima: {[st.nextKm != null && fmtKm(st.nextKm), st.nextDate && fmtDate(st.nextDate)].filter(Boolean).join(" · ")}
-                      {" · "}atual {fmtKm(v.current_km)}
-                      {sentAt && ` · enviado a ${fmtDate(sentAt)}`}
+                      {t("Próxima: {next}", {
+                        next: [st.nextKm != null && fmtKm(st.nextKm), st.nextDate && fmtDate(st.nextDate)].filter(Boolean).join(" · "),
+                      })}
+                      {" · "}
+                      {t("atual {km}", { km: fmtKm(v.current_km) })}
+                      {sentAt && ` · ${t("enviado a {date}", { date: fmtDate(sentAt) })}`}
                     </p>
                   </div>
                 </Link>
@@ -99,14 +103,14 @@ export default function Reminders() {
                         href={waLink(c.phone, reminderText(v, st, data.workshop, c.name))}
                         onClick={() => markSent(v)}
                       >
-                        <MessageCircle size={16} /> Lembrete
+                        <MessageCircle size={16} /> {t("Lembrete")}
                       </Button>
-                      <Button variant="ghost" href={`tel:${c.phone.replace(/\s/g, "")}`} className="!px-3" aria-label="Ligar">
+                      <Button variant="ghost" href={`tel:${c.phone.replace(/\s/g, "")}`} className="!px-3" aria-label={t("Ligar")}>
                         <Phone size={16} />
                       </Button>
                     </>
                   ) : (
-                    <span className="rounded-xl bg-info/10 px-3 py-2 text-xs text-info">Sem WhatsApp registado</span>
+                    <span className="rounded-xl bg-info/10 px-3 py-2 text-xs text-info">{t("Sem WhatsApp registado")}</span>
                   )}
                 </div>
               </div>
