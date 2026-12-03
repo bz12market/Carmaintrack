@@ -9,7 +9,7 @@ Supabase e Stripe, publicada na Vercel.
 | Endereço | O que é |
 |---|---|
 | `/` | Landing page com a apresentação e os preços |
-| `/demo` | Demonstração com dados fictícios e um guia de 5 passos (sem login). Os dados ficam só no browser, recomeçam a cada visita (sair e voltar, ou separador novo) e apagam-se ao fim de 48 h; podem acrescentar-se 3 veículos (e 3 clientes) e 5 revisões aos exemplos (`DEMO_EXTRA` em `src/lib/db.js`) |
+| `/demo` | Demonstração só para ver, com dados fictícios e um guia de 5 passos (sem login). Todas as páginas e formulários abrem, mas não se grava nem apaga nada: ao tentar, aparece um convite para subscrever |
 | `/entrar` | Login das oficinas, com "Esqueci-me da palavra-passe" |
 | `/registo` | Página de regresso do pagamento, onde se cria a conta |
 | `/app` | Painel da oficina (login **e** subscrição ativa) |
@@ -41,7 +41,7 @@ Supabase e Stripe, publicada na Vercel.
 7. Quem cancelou e volta a pagar com o mesmo email recupera a conta e os dados.
 
 Planos: **mensal a 11,98 € + IVA** e **anual a 115 € + IVA** (20% de
-desconto face a 12 × 11,98 € = 143,76 €), ambos com 14 dias grátis. Os textos
+desconto face a 12 × 11,98 € = 143,76 €), ambos com 5 dias grátis. Os textos
 mostrados estão em `src/config/plans.js`; o valor cobrado é o do preço criado
 no Stripe, sem IVA, e o IVA é acrescentado pela taxa `STRIPE_TAX_RATE_ID`.
 Para desligar um plano, muda `enabled` para `false`.
@@ -151,7 +151,7 @@ npm run dev
 ```
 
 Abre http://localhost:5174 (landing) ou http://localhost:5174/demo. Sem um
-ficheiro `.env`, o painel em `/app` também abre com dados de exemplo.
+ficheiro `.env`, o painel em `/app` também abre com os dados de exemplo, só para ver.
 
 As funções de pagamento (`/api/...`) só correm com a Vercel CLI:
 `npx vercel dev` (com as variáveis abaixo num `.env`).
@@ -294,7 +294,7 @@ do cliente. A escolha fica guardada nesse dispositivo.
 └── src/
     ├── App.jsx              zonas (landing, /app, /demo), login e subscrição
     ├── config/plans.js      planos e preços mostrados na landing page
-    ├── lib/db.js            Supabase ou modo demonstração (localStorage)
+    ├── lib/db.js            Supabase ou modo demonstração (dados de exemplo, só leitura)
     ├── lib/util.js          cálculo do estado da revisão, WhatsApp, formatos
     ├── lib/theme.js         paletas de cores e identidade da landing page
     ├── components/          layout, formulários, timeline, UI base

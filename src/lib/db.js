@@ -48,92 +48,18 @@ export const newToken = () =>
   Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, "0")).join("");
 
 // --- Modo demonstração ----------------------------------------------------
-// Os dados da demo ficam neste browser e são temporários: recomeçam a cada
-// nova visita (ver startDemoVisit) e apagam-se 48 h depois de criados, mesmo
-// com a página aberta. Há também limites de registos.
+// A demo é só para ver: mostra sempre os dados de exemplo (em memória, nada
+// fica guardado) e não deixa gravar nem apagar. Os formulários abrem, mas ao
+// guardar aparece o convite para subscrever (ver AdminApp em App.jsx).
 
-const DEMO_KEY = "carmaintrack-demo-v1";
-const DEMO_VISIT_KEY = "carmaintrack-demo-visit";
-export const DEMO_TTL_HOURS = 48;
-// Quantos registos se podem acrescentar aos exemplos (4 veículos, 4 clientes
-// e 6 revisões); os limites totais são os exemplos + estes.
-export const DEMO_EXTRA = { vehicles: 3, clients: 3, services: 5 };
-const SEED_COUNTS = (({ vehicles, clients, services }) => ({
-  vehicles: vehicles.length,
-  clients: clients.length,
-  services: services.length,
-}))(demoSeed());
-export const DEMO_LIMITS = Object.fromEntries(Object.entries(DEMO_EXTRA).map(([k, n]) => [k, SEED_COUNTS[k] + n]));
+let demoData = null;
+const demoRead = () => (demoData ||= demoSeed());
 
-/** Mensagem de limite atingido na demo. */
-export function demoLimitMessage(table) {
-  const n = DEMO_EXTRA[table];
-  if (table === "vehicles") return t("Na demonstração pode acrescentar até {n} veículos aos exemplos. Subscreva para registos ilimitados.", { n });
-  if (table === "clients") return t("Na demonstração pode acrescentar até {n} clientes aos exemplos. Subscreva para registos ilimitados.", { n });
-  return t("Na demonstração pode acrescentar até {n} revisões aos exemplos. Subscreva para registos ilimitados.", { n });
-}
-
-const demoExpired = (data) => !data?.createdAt || Date.now() - data.createdAt > DEMO_TTL_HOURS * 3600 * 1000;
-
-function demoRead() {
-  try {
-    const raw = localStorage.getItem(DEMO_KEY);
-    const data = raw && JSON.parse(raw);
-    if (data && !demoExpired(data)) return data;
-  } catch {
-    /* storage indisponível: usa os dados de exemplo em memória */
-  }
-  const seed = { ...demoSeed(), createdAt: Date.now() };
-  demoWrite(seed);
-  return seed;
-}
-
-/** true se os dados atuais da demo já passaram das 48 h. */
-export function demoIsExpired() {
-  try {
-    return demoExpired(JSON.parse(localStorage.getItem(DEMO_KEY)));
-  } catch {
-    return false;
-  }
-}
-
-/**
- * Entrada no painel da demo. Uma visita nova (separador novo, ou voltar à
- * demo depois de sair para outra página) começa com os dados de exemplo;
- * recarregar a página dentro da mesma visita mantém o que foi feito.
- */
-export function startDemoVisit({ firstLoad }) {
-  let ongoing = false;
-  try {
-    ongoing = firstLoad && sessionStorage.getItem(DEMO_VISIT_KEY) === "1";
-    sessionStorage.setItem(DEMO_VISIT_KEY, "1");
-  } catch {
-    /* sem sessionStorage: cada entrada é uma visita nova */
-  }
-  if (!ongoing) resetDemo();
-}
-
-export function endDemoVisit() {
-  try {
-    sessionStorage.removeItem(DEMO_VISIT_KEY);
-  } catch {
-    /* ignora */
-  }
-}
-
-function demoWrite(data) {
-  try {
-    localStorage.setItem(DEMO_KEY, JSON.stringify(data));
-  } catch {
-    /* ignora: modo privado ou quota cheia */
-  }
-}
-
-export function resetDemo() {
-  try {
-    localStorage.removeItem(DEMO_KEY);
-  } catch {
-    /* ignora */
+/** Erro de quem tenta gravar na demo. `demo: true` deixa os ecrãs ignorá-lo (já há um aviso próprio). */
+export class DemoReadOnlyError extends Error {
+  constructor() {
+    super(t("A demonstração serve só para ver: não é possível guardar nem apagar."));
+    this.demo = true;
   }
 }
 
@@ -269,24 +195,7 @@ export async function loadAll() {
 
 /** Insere ou atualiza uma linha e devolve-a tal como ficou guardada. */
 export async function saveRow(table, row) {
-  if (isDemo) {
-    const data = demoRead();
-    if (table === "workshops") {
-      data.workshop = { ...data.workshop, ...row };
-      demoWrite(data);
-      return data.workshop;
-    }
-    const list = data[table];
-    if (!row.id && list.length >= DEMO_LIMITS[table])
-      throw new Error(demoLimitMessage(table));
-    const saved = { created_at: new Date().toISOString(), ...row, id: row.id || uuid() };
-    if (table === "vehicles" && !saved.public_token) saved.public_token = newToken();
-    const i = list.findIndex((r) => r.id === saved.id);
-    if (i >= 0) list[i] = saved;
-    else list.push(saved);
-    demoWrite(data);
-    return saved;
-  }
+  if (isDemo) throw new DemoReadOnlyError();
 
   const query = row.id
     ? supabase.from(table).update(row).eq("id", row.id)
@@ -297,18 +206,7 @@ export async function saveRow(table, row) {
 }
 
 export async function removeRow(table, id) {
-  if (isDemo) {
-    const data = demoRead();
-    data[table] = data[table].filter((r) => r.id !== id);
-    if (table === "vehicles") {
-      data.services = data.services.filter((s) => s.vehicle_id !== id);
-      data.photos = (data.photos || []).filter((p) => p.vehicle_id !== id);
-    }
-    if (table === "clients")
-      data.vehicles = data.vehicles.map((v) => (v.client_id === id ? { ...v, client_id: null } : v));
-    demoWrite(data);
-    return;
-  }
+  if (isDemo) throw new DemoReadOnlyError();
   // Os ficheiros das fotografias não são apagados em cascata: apaga-os primeiro.
   if (table === "vehicles") {
     const { data: photos } = await supabase.from("vehicle_photos").select("path").eq("vehicle_id", id);
@@ -323,7 +221,6 @@ export async function removeRow(table, id) {
 // uma linha em vehicle_photos. Demo: imagens reduzidas no localStorage.
 
 const PHOTO_BUCKET = "vehicle-photos";
-export const DEMO_PHOTO_LIMIT = 5;
 
 /** Fotografias de um veículo, da mais antiga para a mais recente: [{ id, url, path }]. */
 export async function listPhotos(vehicleId) {
@@ -344,17 +241,7 @@ export async function listPhotos(vehicleId) {
 
 /** Acrescenta uma fotografia (ficheiro de imagem) a um veículo, já reduzida. */
 export async function addPhoto(vehicle, workshopId, file) {
-  if (isDemo) {
-    const data = demoRead();
-    data.photos = data.photos || [];
-    if (data.photos.length >= DEMO_PHOTO_LIMIT)
-      throw new Error(t("Na demonstração pode juntar até {n} fotografias. Subscreva para fotografias ilimitadas.", { n: DEMO_PHOTO_LIMIT }));
-    const url = await resizeImage(file, 1000, "image/jpeg", 0.72);
-    const photo = { id: uuid(), vehicle_id: vehicle.id, url, created_at: new Date().toISOString() };
-    data.photos.push(photo);
-    demoWrite(data);
-    return photo;
-  }
+  if (isDemo) throw new DemoReadOnlyError();
   const dataUrl = await resizeImage(file, 1600, "image/jpeg", 0.82);
   const blob = await (await fetch(dataUrl)).blob();
   const path = `${workshopId}/${vehicle.id}/${uuid()}.jpg`;
@@ -369,12 +256,7 @@ export async function addPhoto(vehicle, workshopId, file) {
 }
 
 export async function removePhoto(photo) {
-  if (isDemo) {
-    const data = demoRead();
-    data.photos = (data.photos || []).filter((p) => p.id !== photo.id);
-    demoWrite(data);
-    return;
-  }
+  if (isDemo) throw new DemoReadOnlyError();
   await supabase.storage.from(PHOTO_BUCKET).remove([photo.path]);
   const { error } = await supabase.from("vehicle_photos").delete().eq("id", photo.id);
   if (error) throw error;

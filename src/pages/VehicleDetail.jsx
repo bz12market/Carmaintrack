@@ -40,10 +40,11 @@ function Stat({ icon, label, value, sub, onClick, accent }) {
 }
 
 function KmForm({ vehicle, onClose }) {
-  const { save } = useStore();
+  const { save, demoGuard } = useStore();
   const [km, setKm] = useState(vehicle.current_km || "");
   async function submit(e) {
     e.preventDefault();
+    if (demoGuard()) return;
     await save("vehicles", { ...vehicle, current_km: parseInt(String(km).replace(/\D/g, ""), 10) || 0 });
     onClose();
   }
@@ -65,7 +66,7 @@ function KmForm({ vehicle, onClose }) {
 }
 
 export default function VehicleDetail({ id }) {
-  const { data, statuses, clientOf, openRecord, openService, remove } = useStore();
+  const { data, statuses, clientOf, openRecord, openService, remove, demoGuard } = useStore();
   const [modal, setModal] = useState(null);
   const [copied, setCopied] = useState(false);
   const [labelHint, setLabelHint] = useState(() => new URLSearchParams(window.location.search).get("etiqueta") === "1");
@@ -96,6 +97,7 @@ export default function VehicleDetail({ id }) {
   }
 
   async function del() {
+    if (demoGuard()) return;
     if (!confirm(t("Eliminar o veículo {plate} e todo o seu histórico? Esta ação não pode ser desfeita.", { plate: v.plate }))) return;
     await remove("vehicles", v.id);
     navigate("/veiculos");
@@ -235,6 +237,7 @@ export default function VehicleDetail({ id }) {
             services={st.services}
             onEdit={(s) => openService(v.id, s)}
             onDelete={async (s) => {
+              if (demoGuard()) return;
               if (confirm(t("Eliminar o serviço de {date}?", { date: fmtDate(s.date) }))) await remove("services", s.id);
             }}
           />

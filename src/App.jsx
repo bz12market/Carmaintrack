@@ -6,6 +6,7 @@ import { StoreContext } from "./lib/store.js";
 import { vehicleStatus } from "./lib/util.js";
 import { applyTheme, normalizeTheme } from "./lib/theme.js";
 import Layout from "./components/Layout.jsx";
+import DemoBlocked from "./components/DemoBlocked.jsx";
 import { ClientForm, RecordForm, ServiceForm } from "./components/forms.jsx";
 import Login from "./pages/Login.jsx";
 import Portal from "./pages/Portal.jsx";
@@ -30,16 +31,6 @@ const PORTAL = /^\/v\/([A-Za-z0-9]+)\/?$/;
 //   /app/...       painel da oficina (login + subscrição ativa)
 //   /demo/...      demonstração com dados de exemplo, sem login
 //   /v/<código>    portal público do cliente (e /demo/v/<código> na demo)
-// Zona onde a app estava no render anterior (null no primeiro carregamento).
-let lastZone = null;
-
-/** Entrar no painel da demo a partir de outra zona é uma visita nova. */
-function trackDemoVisit(zone) {
-  if (zone === lastZone) return;
-  if (zone === "demo") db.startDemoVisit({ firstLoad: lastZone === null });
-  else if (lastZone === "demo") db.endDemoVisit();
-  lastZone = zone;
-}
 
 export default function App() {
   const url = usePath();
@@ -50,13 +41,10 @@ export default function App() {
     setArea("/demo", "/demo");
     const inner = path.slice("/demo".length) || "/";
     const portal = inner.match(PORTAL);
-    // O portal da demo abre noutro separador e mostra os dados da visita em curso.
     if (portal) return <Portal token={portal[1]} />;
-    trackDemoVisit("demo");
     return <AdminApp key="demo" path={inner} url={url} />;
   }
 
-  trackDemoVisit("other");
   db.setDemo(false);
   if (path === "/app" || path.startsWith("/app/")) {
     setArea("/app", "");
@@ -109,15 +97,14 @@ function AdminApp({ path, url }) {
     }
   }, []);
 
-  // Só recarrega quando muda a conta, não a cada renovação do token.
-  // Na demo, os dados apagam-se 48 h depois de criados, mesmo com a página aberta.
-  useEffect(() => {
-    if (!db.isDemo) return;
-    const timer = setInterval(() => {
-      if (db.demoIsExpired()) refresh();
-    }, 60 * 1000);
-    return () => clearInterval(timer);
-  }, [refresh]);
+  // Na demo nada se grava: em vez disso aparece o convite para subscrever.
+  const [demoBlocked, setDemoBlocked] = useState(false);
+  /** true (e mostra o aviso) se estiver na demo. Usar antes de gravar, apagar ou pedir confirmação. */
+  const demoGuard = useCallback(() => {
+    if (!db.isDemo) return false;
+    setDemoBlocked(true);
+    return true;
+  }, []);
 
   // A língua escolhida segue para a conta (emails do Supabase na mesma língua).
   const lang = useLanguage();
@@ -140,6 +127,7 @@ function AdminApp({ path, url }) {
   }, [data?.workshop?.theme, data?.workshop?.primary_color]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const save = useCallback(async (table, row) => {
+    if (demoGuard()) throw new db.DemoReadOnlyError();
     const saved = await db.saveRow(table, row);
     setData((d) => {
       if (table === "workshops") return { ...d, workshop: saved };
@@ -148,9 +136,10 @@ function AdminApp({ path, url }) {
       return { ...d, [table]: exists ? list.map((r) => (r.id === saved.id ? saved : r)) : [...list, saved] };
     });
     return saved;
-  }, []);
+  }, [demoGuard]);
 
   const remove = useCallback(async (table, id) => {
+    if (demoGuard()) throw new db.DemoReadOnlyError();
     await db.removeRow(table, id);
     setData((d) => {
       const next = { ...d, [table]: d[table].filter((r) => r.id !== id) };
@@ -159,7 +148,7 @@ function AdminApp({ path, url }) {
         next.vehicles = d.vehicles.map((v) => (v.client_id === id ? { ...v, client_id: null } : v));
       return next;
     });
-  }, []);
+  }, [demoGuard]);
 
   // Estado de cada veículo, calculado uma vez por alteração dos dados.
   const statuses = useMemo(() => {
@@ -174,13 +163,14 @@ function AdminApp({ path, url }) {
       subscription,
       save,
       remove,
+      demoGuard,
       refresh,
       clientOf: (v) => data?.clients.find((c) => c.id === v?.client_id),
       openRecord: (vehicle, clientId) => setModal({ type: "record", vehicle, clientId }),
       openClient: (client) => setModal({ type: "client", client }),
       openService: (vehicleId, service) => setModal({ type: "service", vehicleId, service }),
     }),
-    [data, statuses, subscription, save, remove, refresh]
+    [data, statuses, subscription, save, remove, demoGuard, refresh]
   );
 
   if (session === undefined) return <Spinner />;
@@ -229,6 +219,7 @@ function AdminApp({ path, url }) {
       {modal?.type === "service" && (
         <ServiceForm vehicleId={modal.vehicleId} service={modal.service} onClose={close} />
       )}
+      {demoBlocked && <DemoBlocked onClose={() => setDemoBlocked(false)} />}
     </StoreContext.Provider>
   );
 }

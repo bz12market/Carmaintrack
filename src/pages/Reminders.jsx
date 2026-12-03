@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { BellOff, MessageCircle, Phone, CheckCircle2 } from "lucide-react";
 import { useStore } from "../lib/store.js";
+import { isDemo } from "../lib/db.js";
 import { fmtDate, fmtKm, reminderText, vehicleName, waLink } from "../lib/util.js";
 import { Button, Empty, Link, Plate, StatusBadge, VehiclePhoto } from "../components/ui.jsx";
 import { t, tn } from "../lib/i18n.js";
@@ -33,6 +34,7 @@ export default function Reminders() {
   const list = due.filter((v) => (tab === "pending" ? !lastSent(v) : !!lastSent(v)));
 
   function markSent(v) {
+    if (isDemo) return; // a demo não guarda nada
     const next = { ...sent, [`${v.id}:${statuses[v.id].last?.id}`]: new Date().toISOString() };
     setSent(next);
     try {

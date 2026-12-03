@@ -52,7 +52,7 @@ export default function Settings() {
       setOk(true);
       setTimeout(() => setOk(false), 2000);
     } catch (err) {
-      alert(err.message || String(err));
+      if (!err.demo) alert(err.message || String(err));
     }
     setBusy(false);
   }

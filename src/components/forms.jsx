@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Plus, Trash2, ImagePlus, Loader2, Search, CheckCircle2, Sparkles } from "lucide-react";
 import { useStore } from "../lib/store.js";
-import { DEMO_LIMITS, demoLimitMessage, isDemo, lookupPlate } from "../lib/db.js";
+import { lookupPlate } from "../lib/db.js";
 import { navigate } from "../lib/router.js";
 import {
   EXTRA_SERVICES,
@@ -101,13 +101,6 @@ export function RecordForm({ vehicle, clientId: presetClientId, onClose }) {
     if (clientMode === "new" && !client.name.trim()) return setErr(t("Indica o nome do cliente."));
     if (lookup.status === "found" && !lookup.confirmed)
       return setErr(t("Confirme se a marca e o modelo identificados pela matrícula estão corretos."));
-    // Na demo, verifica os limites antes de gravar (para não ficar um cliente sem veículo).
-    if (isDemo && !editing) {
-      if (data.vehicles.length >= DEMO_LIMITS.vehicles) return setErr(demoLimitMessage("vehicles"));
-      if (clientMode === "new" && data.clients.length >= DEMO_LIMITS.clients)
-        return setErr(`${demoLimitMessage("clients")} ${t("Também pode escolher um cliente existente.")}`);
-    }
-
     setBusy(true);
     try {
       let cid = clientMode === "existing" ? clientId || null : null;
@@ -122,7 +115,7 @@ export function RecordForm({ vehicle, clientId: presetClientId, onClose }) {
       onClose();
       if (!editing) navigate(`/veiculos/${saved.id}`);
     } catch (e2) {
-      setErr(e2.message || String(e2));
+      if (!e2.demo) setErr(e2.message || String(e2));
       setBusy(false);
     }
   }
@@ -309,7 +302,7 @@ export function ClientForm({ client, onClose }) {
       onClose();
       if (!editing) navigate(`/clientes/${saved.id}`);
     } catch (e2) {
-      setErr(e2.message || String(e2));
+      if (!e2.demo) setErr(e2.message || String(e2));
       setBusy(false);
     }
   }
@@ -476,7 +469,7 @@ export function ServiceForm({ vehicleId, service, onClose }) {
       onClose();
       navigate(`/veiculos/${vehicle.id}${service ? "" : "?etiqueta=1"}`);
     } catch (e2) {
-      setErr(e2.message || String(e2));
+      if (!e2.demo) setErr(e2.message || String(e2));
       setBusy(false);
     }
   }

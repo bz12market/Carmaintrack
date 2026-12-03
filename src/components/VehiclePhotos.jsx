@@ -11,7 +11,9 @@ import { t } from "../lib/i18n.js";
  * anexar ficheiros, ver em grande, usar como foto principal e apagar.
  */
 export default function VehiclePhotos({ vehicle }) {
-  const { data, save } = useStore();
+  const { data, save, demoGuard } = useStore();
+  // Na demo, o botão mostra o aviso em vez de abrir a câmara ou os ficheiros.
+  const guardPick = (e) => demoGuard() && e.preventDefault();
   const [photos, setPhotos] = useState(null);
   const [busy, setBusy] = useState("");
   const [err, setErr] = useState("");
@@ -46,6 +48,7 @@ export default function VehiclePhotos({ vehicle }) {
   }
 
   async function makeMain(photo) {
+    if (demoGuard()) return;
     setBusy(t("A definir a foto principal…"));
     try {
       await save("vehicles", { ...vehicle, photo_url: await photoAsMainImage(photo) });
@@ -57,6 +60,7 @@ export default function VehiclePhotos({ vehicle }) {
   }
 
   async function del(photo) {
+    if (demoGuard()) return;
     if (!confirm(t("Apagar esta fotografia?"))) return;
     try {
       await removePhoto(photo);
@@ -75,11 +79,11 @@ export default function VehiclePhotos({ vehicle }) {
         </h2>
         <div className="flex flex-wrap gap-2">
           {/* No telemóvel, "capture" abre logo a câmara traseira. */}
-          <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-on-brand hover:brightness-110">
+          <label onClick={guardPick} className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-on-brand hover:brightness-110">
             <Camera size={16} /> {t("Tirar fotografia")}
             <input type="file" accept="image/*" capture="environment" className="hidden" onChange={upload} disabled={!!busy} />
           </label>
-          <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-line bg-ink/5 px-4 py-2.5 text-sm font-semibold text-ink-2 hover:bg-ink/10">
+          <label onClick={guardPick} className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-line bg-ink/5 px-4 py-2.5 text-sm font-semibold text-ink-2 hover:bg-ink/10">
             <ImagePlus size={16} /> {t("Anexar fotografias")}
             <input type="file" accept="image/*" multiple className="hidden" onChange={upload} disabled={!!busy} />
           </label>
