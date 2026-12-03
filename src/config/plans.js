@@ -15,7 +15,7 @@ export const PLANS = [
     id: "mensal",
     enabled: true,
     name: k("Mensal"),
-    amount: 11.98, // € sem IVA; o texto é formatado na língua escolhida (11,98 € / €11.98)
+    amount: 7.9, // € sem IVA; o texto é formatado na língua escolhida (7,90 € / €7.90)
     period: k("/mês"),
     note: k("+ IVA · cancele quando quiser"),
     highlight: false,
@@ -24,13 +24,13 @@ export const PLANS = [
     id: "anual",
     enabled: true,
     name: k("Anual"),
-    amount: 115,
+    amount: 75,
     period: k("/ano"),
-    // 12 × 11,98 € = 143,76 €; 115 € é 20% menos (poupa 28,76 € por ano).
+    // 12 × 7,90 € = 94,80 €; 75 € é cerca de 21% menos (poupa 19,80 € por ano).
     note: k("+ IVA · equivale a {monthly}/mês"),
     saving: k("Poupa {saved} por ano face ao mensal"),
-    monthly: 9.58, // 115 / 12
-    saved: 28.76, // 12 × 11,98 − 115
+    monthly: 6.25, // 75 / 12
+    saved: 19.8, // 12 × 7,90 − 75
     badge: k("Poupe 20%"),
     highlight: true,
   },

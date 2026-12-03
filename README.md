@@ -40,8 +40,8 @@ Supabase e Stripe, publicada na Vercel.
    Stripe para ver faturas, trocar o cartão ou cancelar.
 7. Quem cancelou e volta a pagar com o mesmo email recupera a conta e os dados.
 
-Planos: **mensal a 11,98 € + IVA** e **anual a 115 € + IVA** (20% de
-desconto face a 12 × 11,98 € = 143,76 €), ambos com 5 dias grátis. Os textos
+Planos: **mensal a 7,90 € + IVA** e **anual a 75 € + IVA** (cerca de 21% de
+desconto face a 12 × 7,90 € = 94,80 €), ambos com 5 dias grátis. Os textos
 mostrados estão em `src/config/plans.js`; o valor cobrado é o do preço criado
 no Stripe, sem IVA, e o IVA é acrescentado pela taxa `STRIPE_TAX_RATE_ID`.
 Para desligar um plano, muda `enabled` para `false`.
@@ -213,7 +213,7 @@ on conflict (user_id) do update set status = 'active';
 ### Stripe
 
 1. **Product catalog → Add product**: "Carmaintrack", com dois preços
-   recorrentes em EUR, **sem IVA**: 11,98 € **mensal** e 115,00 € **anual**.
+   recorrentes em EUR, **sem IVA**: 7,90 € **mensal** e 75,00 € **anual**.
    Copia o id de cada preço (`price_...`).
 2. **Product catalog → Tax rates → New**: "IVA", 23%, Portugal, tipo
    **Exclusive** (o IVA soma-se ao preço). Copia o id (`txr_...`).
