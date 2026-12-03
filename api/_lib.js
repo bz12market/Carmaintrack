@@ -29,6 +29,16 @@ export function handle(fn) {
   };
 }
 
+// Língua escolhida na app (cabeçalho enviado por api() em src/lib/db.js).
+// Usada nas páginas do Stripe e nos emails do Supabase (user_metadata.lang).
+const LANGS = ["pt-PT", "pt-BR", "es", "en", "fr", "de"];
+const STRIPE_LOCALES = { "pt-PT": "pt", "pt-BR": "pt-BR", es: "es", en: "en", fr: "fr", de: "de" };
+export function requestLang(request) {
+  const lang = request.headers.get("x-carmaintrack-lang") || "";
+  return LANGS.includes(lang) ? lang : "pt-PT";
+}
+export const stripeLocale = (lang) => STRIPE_LOCALES[lang] || "pt";
+
 export async function readJson(request) {
   try {
     return await request.json();

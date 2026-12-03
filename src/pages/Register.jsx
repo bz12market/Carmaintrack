@@ -4,6 +4,8 @@ import { api, signIn } from "../lib/db.js";
 import { go } from "../lib/router.js";
 import { Button, Field } from "../components/ui.jsx";
 import { AuthShell, GoLink } from "../components/Brand.jsx";
+import { t } from "../lib/i18n.js";
+import Rich from "../components/Rich.jsx";
 
 // Página de regresso do Stripe: /registo?session_id=...
 // O servidor confirma o pagamento e só então cria a conta (api/register.js).
@@ -26,8 +28,8 @@ export default function Register() {
   async function create(e) {
     e.preventDefault();
     setMsg("");
-    if (form.password.length < 8) return setMsg("A palavra-passe tem de ter pelo menos 8 caracteres.");
-    if (form.password !== form.confirm) return setMsg("As palavras-passe não coincidem.");
+    if (form.password.length < 8) return setMsg(t("A palavra-passe tem de ter pelo menos 8 caracteres."));
+    if (form.password !== form.confirm) return setMsg(t("As palavras-passe não coincidem."));
     setBusy(true);
     try {
       await api("register", { session_id: sessionId, password: form.password, workshop_name: form.workshop });
@@ -53,15 +55,15 @@ export default function Register() {
 
   if (error)
     return (
-      <AuthShell title="Não foi possível confirmar o pagamento">
+      <AuthShell title={t("Não foi possível confirmar o pagamento")}>
         <div className="card space-y-4 p-5 text-center text-sm text-ink-2">
           <p>
             {error === "missing"
-              ? "Para criar conta, escolha primeiro um plano. A conta é criada logo a seguir ao pagamento."
+              ? t("Para criar conta, escolha primeiro um plano. A conta é criada logo a seguir ao pagamento.")
               : error}
           </p>
           <GoLink to="/#precos" className="inline-block font-semibold text-brand hover:underline">
-            Ver planos
+            {t("Ver planos")}
           </GoLink>
         </div>
       </AuthShell>
@@ -69,7 +71,7 @@ export default function Register() {
 
   if (!info)
     return (
-      <AuthShell title="A confirmar o pagamento…">
+      <AuthShell title={t("A confirmar o pagamento…")}>
         <div className="flex justify-center">
           <Loader2 className="animate-spin text-subtle" size={28} />
         </div>
@@ -78,14 +80,14 @@ export default function Register() {
 
   if (info.registered || linked)
     return (
-      <AuthShell title={linked ? "Subscrição ativada" : "Esta subscrição já tem conta"}>
+      <AuthShell title={linked ? t("Subscrição ativada") : t("Esta subscrição já tem conta")}>
         <div className="card space-y-4 p-5 text-center text-sm text-ink-2">
           <CheckCircle2 className="mx-auto text-ok" size={32} />
           <p>
-            Entre com <b className="text-ink">{info.email}</b> e a sua palavra-passe.
+            <Rich text={t("Entre com **{email}** e a sua palavra-passe.", { email: info.email })} />
           </p>
           <Button className="w-full" onClick={() => go("/entrar")}>
-            Entrar
+            {t("Entrar")}
           </Button>
         </div>
       </AuthShell>
@@ -93,33 +95,33 @@ export default function Register() {
 
   if (info.hasAccount)
     return (
-      <AuthShell title="Pagamento confirmado" subtitle={`Já existe uma conta com ${info.email}.`}>
+      <AuthShell title={t("Pagamento confirmado")} subtitle={t("Já existe uma conta com {email}.", { email: info.email })}>
         <div className="card space-y-4 p-5 text-sm text-ink-2">
-          <p>A nova subscrição fica associada a essa conta. Os dados que já tinha continuam lá.</p>
+          <p>{t("A nova subscrição fica associada a essa conta. Os dados que já tinha continuam lá.")}</p>
           {msg && <p className="rounded-xl bg-danger/10 px-3 py-2 text-danger">{msg}</p>}
           <Button className="w-full" disabled={busy} onClick={link}>
-            Ativar na minha conta
+            {t("Ativar na minha conta")}
           </Button>
         </div>
       </AuthShell>
     );
 
   return (
-    <AuthShell title="Pagamento confirmado" subtitle="Falta só criar o acesso ao painel.">
+    <AuthShell title={t("Pagamento confirmado")} subtitle={t("Falta só criar o acesso ao painel.")}>
       <form onSubmit={create} className="card space-y-4 p-5">
-        <Field label="Email">
+        <Field label={t("Email")}>
           <input className="input opacity-70" value={info.email} readOnly />
         </Field>
-        <Field label="Nome da oficina">
+        <Field label={t("Nome da oficina")}>
           <input
             className="input"
             value={form.workshop}
             onChange={(e) => setForm({ ...form, workshop: e.target.value })}
-            placeholder="Ex.: Auto Silva"
+            placeholder={t("Ex.: Auto Silva")}
             autoFocus
           />
         </Field>
-        <Field label="Palavra-passe (mín. 8 caracteres)">
+        <Field label={t("Palavra-passe (mín. 8 caracteres)")}>
           <input
             className="input"
             type="password"
@@ -128,7 +130,7 @@ export default function Register() {
             onChange={(e) => setForm({ ...form, password: e.target.value })}
           />
         </Field>
-        <Field label="Repetir palavra-passe">
+        <Field label={t("Repetir palavra-passe")}>
           <input
             className="input"
             type="password"
@@ -139,7 +141,7 @@ export default function Register() {
         </Field>
         {msg && <p className="rounded-xl bg-danger/10 px-3 py-2 text-sm text-danger">{msg}</p>}
         <Button type="submit" disabled={busy} className="w-full">
-          Criar conta e entrar
+          {t("Criar conta e entrar")}
         </Button>
       </form>
     </AuthShell>

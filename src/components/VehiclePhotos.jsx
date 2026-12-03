@@ -4,6 +4,7 @@ import { useStore } from "../lib/store.js";
 import { addPhoto, listPhotos, photoAsMainImage, removePhoto } from "../lib/db.js";
 import { fmtDate } from "../lib/util.js";
 import { Button, Modal } from "./ui.jsx";
+import { t } from "../lib/i18n.js";
 
 /**
  * Fotografias da ficha do veículo: tirar com a câmara (telemóvel/tablet),
@@ -32,7 +33,7 @@ export default function VehiclePhotos({ vehicle }) {
     if (!files.length) return;
     setErr("");
     for (const [i, file] of files.entries()) {
-      setBusy(files.length > 1 ? `A guardar fotografia ${i + 1} de ${files.length}…` : "A guardar a fotografia…");
+      setBusy(files.length > 1 ? t("A guardar fotografia {i} de {n}…", { i: i + 1, n: files.length }) : t("A guardar a fotografia…"));
       try {
         const photo = await addPhoto(vehicle, data.workshop.id, file);
         setPhotos((list) => [...(list || []), photo]);
@@ -45,7 +46,7 @@ export default function VehiclePhotos({ vehicle }) {
   }
 
   async function makeMain(photo) {
-    setBusy("A definir a foto principal…");
+    setBusy(t("A definir a foto principal…"));
     try {
       await save("vehicles", { ...vehicle, photo_url: await photoAsMainImage(photo) });
       setOpen(null);
@@ -56,7 +57,7 @@ export default function VehiclePhotos({ vehicle }) {
   }
 
   async function del(photo) {
-    if (!confirm("Apagar esta fotografia?")) return;
+    if (!confirm(t("Apagar esta fotografia?"))) return;
     try {
       await removePhoto(photo);
       setPhotos((list) => list.filter((p) => p.id !== photo.id));
@@ -70,16 +71,16 @@ export default function VehiclePhotos({ vehicle }) {
     <section id="fotos" className="scroll-mt-20 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-sm font-bold tracking-wide text-muted uppercase">
-          Fotografias{photos ? ` · ${photos.length}` : ""}
+          {t("Fotografias")}{photos ? ` · ${photos.length}` : ""}
         </h2>
         <div className="flex flex-wrap gap-2">
           {/* No telemóvel, "capture" abre logo a câmara traseira. */}
           <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-on-brand hover:brightness-110">
-            <Camera size={16} /> Tirar fotografia
+            <Camera size={16} /> {t("Tirar fotografia")}
             <input type="file" accept="image/*" capture="environment" className="hidden" onChange={upload} disabled={!!busy} />
           </label>
           <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-line bg-ink/5 px-4 py-2.5 text-sm font-semibold text-ink-2 hover:bg-ink/10">
-            <ImagePlus size={16} /> Anexar fotografias
+            <ImagePlus size={16} /> {t("Anexar fotografias")}
             <input type="file" accept="image/*" multiple className="hidden" onChange={upload} disabled={!!busy} />
           </label>
         </div>
@@ -94,12 +95,12 @@ export default function VehiclePhotos({ vehicle }) {
 
       {photos === null ? (
         <p className="flex items-center gap-2 text-sm text-muted">
-          <Loader2 size={16} className="animate-spin" /> A carregar…
+          <Loader2 size={16} className="animate-spin" /> {t("A carregar…")}
         </p>
       ) : photos.length === 0 ? (
         <div className="card flex flex-col items-center gap-1 px-6 py-8 text-center text-sm text-muted">
           <Images size={28} className="text-subtle" />
-          Sem fotografias. Tire uma com a câmara ou anexe ficheiros (estado da viatura, danos, peças, documentos…).
+          {t("Sem fotografias. Tire uma com a câmara ou anexe ficheiros (estado da viatura, danos, peças, documentos…).")}
         </div>
       ) : (
         <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6">
@@ -117,21 +118,21 @@ export default function VehiclePhotos({ vehicle }) {
       )}
 
       {open && (
-        <Modal title={`Fotografia de ${fmtDate(open.created_at)}`} onClose={() => setOpen(null)} wide>
+        <Modal title={t("Fotografia de {date}", { date: fmtDate(open.created_at) })} onClose={() => setOpen(null)} wide>
           <img src={open.url} alt="" className="max-h-[60dvh] w-full rounded-xl bg-black object-contain" />
           <div className="mt-4 flex flex-wrap gap-2">
             <Button onClick={() => makeMain(open)} disabled={!!busy}>
-              <Star size={16} /> Usar como foto principal
+              <Star size={16} /> {t("Usar como foto principal")}
             </Button>
             <Button variant="ghost" href={open.url} download={`${vehicle.plate}-${open.id}.jpg`}>
-              <Download size={16} /> Descarregar
+              <Download size={16} /> {t("Descarregar")}
             </Button>
             <div className="flex-1" />
             <Button variant="danger" onClick={() => del(open)}>
-              <Trash2 size={16} /> Apagar
+              <Trash2 size={16} /> {t("Apagar")}
             </Button>
           </div>
-          <p className="mt-2 text-xs text-muted">A foto principal aparece na ficha, nas listas e no portal do cliente.</p>
+          <p className="mt-2 text-xs text-muted">{t("A foto principal aparece na ficha, nas listas e no portal do cliente.")}</p>
         </Modal>
       )}
     </section>

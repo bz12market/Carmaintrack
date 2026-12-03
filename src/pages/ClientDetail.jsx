@@ -3,6 +3,7 @@ import { useStore } from "../lib/store.js";
 import { navigate } from "../lib/router.js";
 import { fmtKm, vehicleName, waLink } from "../lib/util.js";
 import { Button, Empty, Link, Plate, StatusBadge, VehiclePhoto } from "../components/ui.jsx";
+import { k, t, tn } from "../lib/i18n.js";
 
 export default function ClientDetail({ id }) {
   const { data, statuses, openClient, openRecord, remove } = useStore();
@@ -10,9 +11,9 @@ export default function ClientDetail({ id }) {
 
   if (!c)
     return (
-      <Empty title="Cliente não encontrado">
+      <Empty title={t("Cliente não encontrado")}>
         <Link to="/clientes" className="text-brand underline">
-          Voltar à lista
+          {t("Voltar à lista")}
         </Link>
       </Empty>
     );
@@ -20,8 +21,11 @@ export default function ClientDetail({ id }) {
   const vehicles = data.vehicles.filter((v) => v.client_id === c.id).sort((a, b) => a.plate.localeCompare(b.plate));
 
   async function del() {
-    const extra = vehicles.length ? ` Os ${vehicles.length} veículo(s) e o histórico ficam guardados, sem proprietário.` : "";
-    if (!confirm(`Eliminar o cliente ${c.name}?${extra}`)) return;
+    const question = t("Eliminar o cliente {name}?", { name: c.name });
+    const extra = vehicles.length
+      ? tn(vehicles.length, "O veículo e o histórico ficam guardados, sem proprietário.", "Os {n} veículos e o histórico ficam guardados, sem proprietário.")
+      : "";
+    if (!confirm(extra ? `${question} ${extra}` : question)) return;
     await remove("clients", c.id);
     navigate("/clientes");
   }
@@ -29,7 +33,7 @@ export default function ClientDetail({ id }) {
   return (
     <div className="space-y-6">
       <Link to="/clientes" className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink">
-        <ArrowLeft size={16} /> Clientes
+        <ArrowLeft size={16} /> {t("Clientes")}
       </Link>
 
       <section className="card space-y-4 p-5">
@@ -41,10 +45,10 @@ export default function ClientDetail({ id }) {
             <h1 className="text-xl font-black text-ink">{c.name}</h1>
             <div className="mt-1 space-y-0.5 text-sm text-muted">
               <p className="flex items-center gap-1.5">
-                <Phone size={14} /> {c.phone || "sem telemóvel"}
+                <Phone size={14} /> {c.phone || t("sem telemóvel")}
               </p>
               <p className="flex items-center gap-1.5">
-                <Mail size={14} /> {c.email || "sem email"}
+                <Mail size={14} /> {c.email || t("sem email")}
               </p>
             </div>
           </div>
@@ -52,20 +56,20 @@ export default function ClientDetail({ id }) {
         {c.notes && <p className="rounded-xl bg-field px-3 py-2 text-sm text-ink-2">{c.notes}</p>}
         <div className="flex flex-wrap gap-2 border-t border-line pt-4">
           <Button onClick={() => openClient(c)}>
-            <Pencil size={16} /> Editar dados
+            <Pencil size={16} /> {t("Editar dados")}
           </Button>
           {c.phone && (
             <>
-              <Button variant="whatsapp" href={waLink(c.phone, `Olá ${c.name.split(" ")[0]}! Aqui é da ${data.workshop.name}.`)}>
+              <Button variant="whatsapp" href={waLink(c.phone, t("Olá {name}! Aqui é da {workshop}.", { name: c.name.split(" ")[0], workshop: data.workshop.name }))}>
                 <MessageCircle size={16} /> WhatsApp
               </Button>
               <Button variant="ghost" href={`tel:${c.phone.replace(/\s/g, "")}`}>
-                <Phone size={16} /> Ligar
+                <Phone size={16} /> {t("Ligar")}
               </Button>
             </>
           )}
           <div className="flex-1" />
-          <Button variant="danger" onClick={del} aria-label="Eliminar cliente">
+          <Button variant="danger" onClick={del} aria-label={t("Eliminar cliente")}>
             <Trash2 size={16} />
           </Button>
         </div>
@@ -73,13 +77,13 @@ export default function ClientDetail({ id }) {
 
       <section className="space-y-3">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-sm font-bold tracking-wide text-muted uppercase">Veículos · {vehicles.length}</h2>
+          <h2 className="text-sm font-bold tracking-wide text-muted uppercase">{t("Veículos")} · {vehicles.length}</h2>
           <Button variant="ghost" onClick={() => openRecord(undefined, c.id)}>
-            <Plus size={16} /> Adicionar veículo
+            <Plus size={16} /> {t("Adicionar veículo")}
           </Button>
         </div>
         {vehicles.length === 0 ? (
-          <Empty icon={Car} title="Este cliente ainda não tem veículos" />
+          <Empty icon={Car} title={t("Este cliente ainda não tem veículos")} />
         ) : (
           <div className="card divide-y divide-line">
             {vehicles.map((v) => (

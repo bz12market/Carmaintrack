@@ -1,12 +1,13 @@
 import { Check, AlertTriangle, Moon, Sun } from "lucide-react";
 import { PALETTES, contrast, readableOn } from "../lib/theme.js";
+import { k, t } from "../lib/i18n.js";
 
 const FIELDS = [
-  ["brand", "Cor principal", "Botões, menu ativo, destaques e etiquetas"],
-  ["accent", "Cor secundária", "Gradientes e pormenores"],
-  ["bg", "Fundo", "Fundo das páginas"],
-  ["surface", "Cartões", "Cartões, menus e janelas"],
-  ["ink", "Texto", "Títulos e texto principal"],
+  ["brand", k("Cor principal"), k("Botões, menu ativo, destaques e etiquetas")],
+  ["accent", k("Cor secundária"), k("Gradientes e pormenores")],
+  ["bg", k("Fundo"), k("Fundo das páginas")],
+  ["surface", k("Cartões"), k("Cartões, menus e janelas")],
+  ["ink", k("Texto"), k("Títulos e texto principal")],
 ];
 
 /** Miniatura de uma paleta: fundo, cartão, texto e botões. */
@@ -42,11 +43,11 @@ export default function ThemePicker({ value, onChange }) {
   const cardContrast = contrast(value.ink, value.surface);
   const brandContrast = contrast(value.brand, value.surface);
   const warnings = [
-    Math.min(textContrast, cardContrast) < 4.5 && "O texto tem pouco contraste com o fundo ou os cartões.",
-    brandContrast < 2.2 && "A cor principal quase não se distingue dos cartões.",
+    Math.min(textContrast, cardContrast) < 4.5 && t("O texto tem pouco contraste com o fundo ou os cartões."),
+    brandContrast < 2.2 && t("A cor principal quase não se distingue dos cartões."),
   ].filter(Boolean);
 
-  const custom = (patch) => onChange({ ...value, ...patch, id: "custom", name: "Personalizada" });
+  const custom = (patch) => onChange({ ...value, ...patch, id: "custom", name: k("Personalizada") });
 
   return (
     <div className="space-y-5">
@@ -66,7 +67,7 @@ export default function ThemePicker({ value, onChange }) {
               <Swatch p={p} />
               <span className="mt-2 flex items-center gap-1.5 px-1 text-sm font-semibold text-ink">
                 {p.mode === "dark" ? <Moon size={13} className="text-muted" /> : <Sun size={13} className="text-muted" />}
-                {p.name}
+                {t(p.name)}
                 {active && <Check size={15} className="ml-auto text-brand" />}
               </span>
             </button>
@@ -82,7 +83,7 @@ export default function ThemePicker({ value, onChange }) {
         >
           <Swatch p={value} />
           <span className="mt-2 flex items-center gap-1.5 px-1 text-sm font-semibold text-ink">
-            Personalizada
+            {t("Personalizada")}
             {isCustom && <Check size={15} className="ml-auto text-brand" />}
           </span>
         </button>
@@ -91,12 +92,12 @@ export default function ThemePicker({ value, onChange }) {
       <div className="rounded-2xl border border-line bg-field p-4">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <p className="text-sm font-semibold text-ink">
-            {isCustom ? "Paleta personalizada" : `Ajustar a partir de "${value.name}"`}
+            {isCustom ? t("Paleta personalizada") : t("Ajustar a partir de \"{name}\"", { name: t(value.name) })}
           </p>
           <div className="flex rounded-full border border-line bg-surface p-0.5 text-xs font-semibold">
             {[
-              ["light", "Claro", Sun],
-              ["dark", "Escuro", Moon],
+              ["light", t("Claro"), Sun],
+              ["dark", t("Escuro"), Moon],
             ].map(([m, l, Icon]) => (
               <button
                 key={m}
@@ -118,12 +119,12 @@ export default function ThemePicker({ value, onChange }) {
                   value={value[key]}
                   onChange={(e) => custom({ [key]: e.target.value })}
                   className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
-                  aria-label={label}
+                  aria-label={t(label)}
                 />
               </span>
               <span className="min-w-0">
-                <span className="block text-sm font-semibold text-ink">{label}</span>
-                <span className="block truncate text-xs text-muted">{hint}</span>
+                <span className="block text-sm font-semibold text-ink">{t(label)}</span>
+                <span className="block truncate text-xs text-muted">{t(hint)}</span>
                 <span className="font-mono text-xs text-subtle uppercase">{value[key]}</span>
               </span>
             </label>
@@ -132,7 +133,7 @@ export default function ThemePicker({ value, onChange }) {
             className="flex items-center justify-center rounded-xl p-2.5 text-sm font-bold"
             style={{ background: value.brand, color: readableOn(value.brand) }}
           >
-            Botão de exemplo
+            {t("Botão de exemplo")}
           </div>
         </div>
         {warnings.length > 0 && (

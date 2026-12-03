@@ -1,71 +1,75 @@
 import { getPortalPrefix } from "./router.js";
+import { formatDate, formatNumber, k, t } from "./i18n.js";
 
-export const FILTERS = ["Filtro de óleo", "Filtro de ar", "Filtro de combustível", "Filtro de habitáculo", "Filtro de transmissão"];
+export const FILTERS = [k("Filtro de óleo"), k("Filtro de ar"), k("Filtro de combustível"), k("Filtro de habitáculo"), k("Filtro de transmissão")];
 
 // Ícone (src/components/PartIcons.jsx) e nome curto de cada filtro.
 export const FILTER_INFO = {
-  "Filtro de óleo": { icon: "oilFilter", short: "Óleo" },
-  "Filtro de ar": { icon: "airFilter", short: "Ar" },
-  "Filtro de combustível": { icon: "fuelFilter", short: "Combustível" },
-  "Filtro de habitáculo": { icon: "cabinFilter", short: "Habitáculo" },
-  "Filtro de transmissão": { icon: "gearbox", short: "Transmissão" },
+  "Filtro de óleo": { icon: "oilFilter", short: k("Óleo") },
+  "Filtro de ar": { icon: "airFilter", short: k("Ar") },
+  "Filtro de combustível": { icon: "fuelFilter", short: k("Combustível") },
+  "Filtro de habitáculo": { icon: "cabinFilter", short: k("Habitáculo") },
+  "Filtro de transmissão": { icon: "gearbox", short: k("Transmissão") },
 };
 export const filterIcon = (f) => FILTER_INFO[f]?.icon || "oilFilter";
-export const filterShort = (f) => FILTER_INFO[f]?.short || f.replace(/^Filtro de /i, "");
+export const filterShort = (f) => t(FILTER_INFO[f]?.short || f.replace(/^Filtro de /i, ""));
 
 // Serviços adicionais que se escolhem com um toque (o nome fica guardado em
 // services.extras[].name; a nota é livre).
 export const EXTRA_SERVICES = [
-  { name: "Travões", icon: "brakes" },
-  { name: "Pneus", icon: "tyres" },
-  { name: "Bateria", icon: "battery" },
-  { name: "Suspensão", icon: "suspension" },
-  { name: "Alinhamento e equilibragem", icon: "alignment" },
-  { name: "Embraiagem", icon: "clutch" },
-  { name: "Distribuição", icon: "timing" },
-  { name: "Caixa de velocidades", icon: "gearbox" },
-  { name: "Arrefecimento", icon: "cooling" },
-  { name: "Velas / ignição", icon: "sparkPlugs" },
-  { name: "Sistema elétrico", icon: "electric" },
-  { name: "Ar condicionado", icon: "ac" },
-  { name: "Diagnóstico", icon: "diagnostic" },
-  { name: "Motor", icon: "engine" },
-  { name: "Direção", icon: "steering" },
-  { name: "Escape", icon: "exhaust" },
-  { name: "Luzes", icon: "lights" },
-  { name: "Limpa-vidros", icon: "wipers" },
-  { name: "Chapa e pintura", icon: "bodywork" },
-  { name: "Inspeção geral", icon: "inspection" },
+  { name: k("Travões"), icon: "brakes" },
+  { name: k("Pneus"), icon: "tyres" },
+  { name: k("Bateria"), icon: "battery" },
+  { name: k("Suspensão"), icon: "suspension" },
+  { name: k("Alinhamento e equilibragem"), icon: "alignment" },
+  { name: k("Embraiagem"), icon: "clutch" },
+  { name: k("Distribuição"), icon: "timing" },
+  { name: k("Caixa de velocidades"), icon: "gearbox" },
+  { name: k("Arrefecimento"), icon: "cooling" },
+  { name: k("Velas / ignição"), icon: "sparkPlugs" },
+  { name: k("Sistema elétrico"), icon: "electric" },
+  { name: k("Ar condicionado"), icon: "ac" },
+  { name: k("Diagnóstico"), icon: "diagnostic" },
+  { name: k("Motor"), icon: "engine" },
+  { name: k("Direção"), icon: "steering" },
+  { name: k("Escape"), icon: "exhaust" },
+  { name: k("Luzes"), icon: "lights" },
+  { name: k("Limpa-vidros"), icon: "wipers" },
+  { name: k("Chapa e pintura"), icon: "bodywork" },
+  { name: k("Inspeção geral"), icon: "inspection" },
 ];
 
 // Para serviços escritos à mão (ou antigos), escolhe o ícone pelo texto.
 const ICON_WORDS = [
-  [/trav|pastilh|disco|calço/i, "brakes"],
-  [/alinh|equilib|geometr|convergên/i, "alignment"],
-  [/pneu|jante|furo|válvula/i, "tyres"],
-  [/bateri/i, "battery"],
-  [/suspens|amortec|mola|casquilh|rótula/i, "suspension"],
-  [/embraiag|volante bimassa/i, "clutch"],
-  [/distribu|correia|corrente/i, "timing"],
-  [/caixa|transmiss|diferencial|homocin/i, "gearbox"],
-  [/arrefec|radiador|anticongel|termóstato|bomba de água/i, "cooling"],
-  [/vela|igni|bobine|incandesc/i, "sparkPlugs"],
-  [/elétric|eletric|alternador|motor de arranque|fusív/i, "electric"],
-  [/ar condicionado|\bac\b|climatiz|gás/i, "ac"],
-  [/diagn|scanner|avaria|centralina|eletrónic/i, "diagnostic"],
-  [/direç|cremalheira/i, "steering"],
-  [/escape|catalis|panela|fap|dpf|egr/i, "exhaust"],
-  [/luz|luzes|lâmpada|farol|faróis|ótica/i, "lights"],
-  [/limpa|escova/i, "wipers"],
-  [/chapa|pintura|bate-chapa|polimento/i, "bodywork"],
-  [/inspe|ipo|verifica|check/i, "inspection"],
-  [/motor|junta|culassa|turbo|injet/i, "engine"],
-  [/óleo/i, "oil"],
-  [/filtro/i, "oilFilter"],
-  [/níve/i, "cooling"],
+  // Palavras em português, espanhol, inglês, francês e alemão.
+  [/trav|pastilh|disco|calço|freno|brake|frein|brems/i, "brakes"],
+  [/alinh|equilib|geometr|convergên|align|parallél|spur|achsvermess/i, "alignment"],
+  [/pneu|jante|furo|válvula|neumát|llanta|tyre|tire|reifen|felge/i, "tyres"],
+  [/bateri|battery|batterie/i, "battery"],
+  [/suspens|amortec|mola|casquilh|rótula|shock|amortiss|stoßdämpf|fahrwerk|federung/i, "suspension"],
+  [/embraiag|embreag|embrague|volante bimassa|clutch|embrayage|kupplung/i, "clutch"],
+  [/distribu|correia|corrente|timing|courroie|zahnriemen|steuerkette/i, "timing"],
+  [/caixa|transmiss|diferencial|homocin|gearbox|caja de cambios|boîte|getriebe/i, "gearbox"],
+  [/arrefec|arrefri|refriger|radiador|anticongel|termóstato|bomba de água|coolant|cooling|radiat|refroid|kühl/i, "cooling"],
+  [/vela|bujía|bujia|igni|bobine|incandesc|spark|bougie|zünd/i, "sparkPlugs"],
+  [/elétric|eletric|eléctric|alternador|motor de arranque|fusív|electric|électri|elektr|lichtmasch/i, "electric"],
+  [/ar condicionado|aire acondicionado|\bac\b|\ba\/c\b|climatiz|clim|klima|gás/i, "ac"],
+  [/diagn|scanner|avaria|centralina|eletrónic|electrónic|fehlerspeicher/i, "diagnostic"],
+  [/direç|direcc|cremalheira|steering|direction|lenkung/i, "steering"],
+  [/escape|catalis|panela|fap|dpf|egr|exhaust|échappement|auspuff/i, "exhaust"],
+  [/luz|luces|luzes|lâmpada|farol|faróis|faro|ótica|light|bulb|phare|feux|licht|scheinwerf/i, "lights"],
+  [/limpa|escova|limpiaparab|wiper|essuie|wischer/i, "wipers"],
+  [/chapa|pintura|bate-chapa|polimento|carrocer|bodywork|paint|carrosser|peinture|karosser|lack/i, "bodywork"],
+  [/inspe|ipo|itv|verifica|check|contrôle|prüf|tüv|hauptunters/i, "inspection"],
+  [/motor|junta|culassa|turbo|injet|inyect|engine|moteur/i, "engine"],
+  [/óleo|aceite|\boil\b|huile|(^|\s)öl/i, "oil"],
+  [/filtro|filter|filtre/i, "oilFilter"],
+  [/níve|nivel|level|niveau|füllst/i, "cooling"],
 ];
 export function serviceIcon(name = "") {
-  const exact = EXTRA_SERVICES.find((x) => x.name.toLowerCase() === name.trim().toLowerCase());
+  const want = name.trim().toLowerCase();
+  // O nome guardado (em português) ou o nome traduzido, se alguém o escreveu à mão.
+  const exact = EXTRA_SERVICES.find((x) => x.name.toLowerCase() === want || t(x.name).toLowerCase() === want);
   if (exact) return exact.icon;
   return ICON_WORDS.find(([re]) => re.test(name))?.[1] || "other";
 }
@@ -80,17 +84,14 @@ const OLD_FILTER_NAMES = {
 export const filterNames = (filters) => [...new Set((filters || []).map((f) => OLD_FILTER_NAMES[f] || f))];
 /** "Óleo, Ar, Combustível" — nomes curtos para mostrar em pouco espaço. */
 export const filterList = (filters) => filterNames(filters).map(filterShort).join(", ");
-export const SERVICE_TITLES = ["Mudança de óleo", "Revisão", "Reparação", "Inspeção pré-IPO", "Outro"];
+export const SERVICE_TITLES = [k("Mudança de óleo"), k("Revisão"), k("Reparação"), k("Inspeção pré-IPO"), k("Outro")];
 
 export const todayISO = () => new Date().toISOString().slice(0, 10);
 
-export const fmtKm = (n) => (n == null || n === "" ? "—" : `${Number(n).toLocaleString("pt-PT")} km`);
+export const fmtKm = (n) => (n == null || n === "" || Number.isNaN(Number(n)) ? "—" : `${formatNumber(Number(n))} km`);
 
-export function fmtDate(iso) {
-  if (!iso) return "—";
-  const [y, m, d] = iso.slice(0, 10).split("-");
-  return `${d}/${m}/${y}`;
-}
+/** Data no formato da língua escolhida (ver i18n.js). */
+export const fmtDate = (iso) => formatDate(iso);
 
 export function addMonths(iso, months) {
   const d = new Date(`${iso}T12:00:00`);
@@ -140,11 +141,12 @@ export function vehicleStatus(vehicle, services, workshop) {
   return { status, last, count: own.length, services: own, nextKm, nextDate, kmLeft, daysLeft };
 }
 
+// "label" é lido na altura, para vir na língua escolhida.
 export const STATUS = {
-  ok: { label: "Em dia", color: "var(--c-ok)", rgb: "var(--c-ok-rgb)" },
-  soon: { label: "A vencer", color: "var(--c-warn)", rgb: "var(--c-warn-rgb)" },
-  overdue: { label: "Atrasado", color: "var(--c-danger)", rgb: "var(--c-danger-rgb)" },
-  none: { label: "Sem revisão", color: "var(--c-subtle)", rgb: "var(--c-subtle-rgb)" },
+  ok: { get label() { return t("Em dia"); }, color: "var(--c-ok)", rgb: "var(--c-ok-rgb)" },
+  soon: { get label() { return t("A vencer"); }, color: "var(--c-warn)", rgb: "var(--c-warn-rgb)" },
+  overdue: { get label() { return t("Atrasado"); }, color: "var(--c-danger)", rgb: "var(--c-danger-rgb)" },
+  none: { get label() { return t("Sem revisão"); }, color: "var(--c-subtle)", rgb: "var(--c-subtle-rgb)" },
 };
 
 /** Converte um número português/internacional para o formato do wa.me. */
@@ -164,31 +166,35 @@ export function waLink(phone, text) {
 
 export const portalUrl = (token) => `${window.location.origin}${getPortalPrefix()}/v/${token}`;
 
-export function reminderText(vehicle, st, workshop, clientName) {
+const hello = (clientName) => {
   const first = (clientName || "").split(" ")[0];
-  const hi = first ? `Olá ${first}` : "Olá";
-  const when =
-    st.status === "overdue"
-      ? "já passou a data/quilometragem da próxima revisão"
-      : "está quase na altura da próxima revisão";
+  return first ? t("Olá {name}", { name: first }) : t("Olá");
+};
+
+export function reminderText(vehicle, st, workshop, clientName) {
   const parts = [];
-  if (st.nextKm != null) parts.push(`aos ${fmtKm(st.nextKm)}`);
-  if (st.nextDate) parts.push(`até ${fmtDate(st.nextDate)}`);
-  return (
-    `${hi}! Aqui é da ${workshop?.name || "oficina"}. ` +
-    `O seu ${vehicleName(vehicle)} (${vehicle.plate}) ${when}` +
-    (parts.length ? ` (${parts.join(" ou ")})` : "") +
-    `. Quer marcar? Pode ver o histórico aqui: ${portalUrl(vehicle.public_token)}`
-  );
+  if (st.nextKm != null) parts.push(t("aos {km}", { km: fmtKm(st.nextKm) }));
+  if (st.nextDate) parts.push(t("até {date}", { date: fmtDate(st.nextDate) }));
+  const vars = {
+    hi: hello(clientName),
+    workshop: workshop?.name || t("oficina"),
+    vehicle: vehicleName(vehicle),
+    plate: vehicle.plate,
+    when: parts.length ? ` (${parts.join(t(" ou "))})` : "",
+    url: portalUrl(vehicle.public_token),
+  };
+  return st.status === "overdue"
+    ? t("{hi}! Aqui é da {workshop}. O seu {vehicle} ({plate}) já passou a data/quilometragem da próxima revisão{when}. Quer marcar? Pode ver o histórico aqui: {url}", vars)
+    : t("{hi}! Aqui é da {workshop}. O seu {vehicle} ({plate}) está quase na altura da próxima revisão{when}. Quer marcar? Pode ver o histórico aqui: {url}", vars);
 }
 
 export function shareText(vehicle, workshop, clientName) {
-  const first = (clientName || "").split(" ")[0];
-  return (
-    `${first ? `Olá ${first}` : "Olá"}! Obrigado pela visita à ${workshop?.name || "oficina"}. ` +
-    `Aqui está o histórico digital do seu ${vehicle.plate}, com o que foi feito e a próxima revisão: ` +
-    portalUrl(vehicle.public_token)
-  );
+  return t("{hi}! Obrigado pela visita à {workshop}. Aqui está o histórico digital do seu {plate}, com o que foi feito e a próxima revisão: {url}", {
+    hi: hello(clientName),
+    workshop: workshop?.name || t("oficina"),
+    plate: vehicle.plate,
+    url: portalUrl(vehicle.public_token),
+  });
 }
 
 /** Lê uma imagem (File/Blob) e reduz para caber em `max`px, devolvendo um data URL JPEG/PNG. */

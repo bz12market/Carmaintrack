@@ -3,6 +3,7 @@ import { Car, CheckCircle2, Clock, AlertTriangle, Users, Bell, QrCode, Search, A
 import { useStore } from "../lib/store.js";
 import { fmtDate, fmtKm, vehicleName } from "../lib/util.js";
 import { Link, StatusBadge, VehiclePhoto, Plate, Button } from "../components/ui.jsx";
+import { k, t, tn } from "../lib/i18n.js";
 
 function Stat({ label, value, sub, icon: Icon, color }) {
   return (
@@ -23,7 +24,7 @@ export default function Dashboard() {
   const { data, statuses, clientOf, openRecord, openService } = useStore();
   const [q, setQ] = useState("");
   const all = Object.values(statuses);
-  const count = (k) => all.filter((s) => s.status === k).length;
+  const count = (st) => all.filter((s) => s.status === st).length;
   const noPhone = data.vehicles.filter(
     (v) => v.reminders_enabled !== false && !clientOf(v)?.phone && ["soon", "overdue"].includes(statuses[v.id].status)
   ).length;
@@ -33,7 +34,7 @@ export default function Dashboard() {
     ? data.vehicles.filter((v) =>
         [v.plate.replace(/-/g, ""), v.make, v.model, clientOf(v)?.name, clientOf(v)?.phone]
           .filter(Boolean)
-          .some((t) => String(t).toLowerCase().includes(needle))
+          .some((x) => String(x).toLowerCase().includes(needle))
       )
     : [];
 
@@ -44,21 +45,21 @@ export default function Dashboard() {
   return (
     <div className="space-y-6">
       <section className="card relative overflow-hidden border-brand/30 bg-gradient-to-br from-brand/20 via-brand/5 to-transparent p-6">
-        <p className="text-xs font-bold tracking-widest text-brand uppercase">Operação da oficina</p>
-        <h1 className="mt-1 text-2xl font-black text-ink sm:text-3xl">Tudo o que importa, num só ecrã.</h1>
-        <p className="mt-1 text-sm text-muted">Entradas, revisões, datas de regresso e alertas.</p>
+        <p className="text-xs font-bold tracking-widest text-brand uppercase">{t("Operação da oficina")}</p>
+        <h1 className="mt-1 text-2xl font-black text-ink sm:text-3xl">{t("Tudo o que importa, num só ecrã.")}</h1>
+        <p className="mt-1 text-sm text-muted">{t("Entradas, revisões, datas de regresso e alertas.")}</p>
         <div className="relative mt-5">
           <Search className="absolute top-1/2 left-3 -translate-y-1/2 text-subtle" size={18} />
           <input
             className="input !py-3 pl-10"
-            placeholder="Procurar matrícula, cliente ou modelo…"
+            placeholder={t("Procurar matrícula, cliente ou modelo…")}
             value={q}
             onChange={(e) => setQ(e.target.value)}
           />
         </div>
         {needle && (
           <div className="mt-2 space-y-1">
-            {results.length === 0 && <p className="px-1 text-sm text-muted">Nenhum veículo encontrado.</p>}
+            {results.length === 0 && <p className="px-1 text-sm text-muted">{t("Nenhum veículo encontrado.")}</p>}
             {results.slice(0, 8).map((v) => (
               <Link
                 key={v.id}
@@ -67,7 +68,7 @@ export default function Dashboard() {
               >
                 <Plate className="text-ink">{v.plate}</Plate>
                 <span className="flex-1 truncate text-sm text-muted">
-                  {vehicleName(v)} · {clientOf(v)?.name || "sem proprietário"}
+                  {vehicleName(v)} · {clientOf(v)?.name || t("sem proprietário")}
                 </span>
                 <StatusBadge status={statuses[v.id].status} />
               </Link>
@@ -77,16 +78,16 @@ export default function Dashboard() {
       </section>
 
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat label="Veículos" value={data.vehicles.length} sub="registados" icon={Car} color="var(--brand)" />
-        <Stat label="Em dia" value={count("ok")} sub="sem pendências" icon={CheckCircle2} color="var(--c-ok)" />
+        <Stat label={t("Veículos")} value={data.vehicles.length} sub={t("registados")} icon={Car} color="var(--brand)" />
+        <Stat label={t("Em dia")} value={count("ok")} sub={t("sem pendências")} icon={CheckCircle2} color="var(--c-ok)" />
         <Stat
-          label="A vencer"
+          label={t("A vencer")}
           value={count("soon")}
-          sub={`menos de ${data.workshop.warn_km.toLocaleString("pt-PT")} km ou ${data.workshop.warn_days} dias`}
+          sub={t("menos de {km} ou {days} dias", { km: fmtKm(data.workshop.warn_km), days: data.workshop.warn_days })}
           icon={Clock}
           color="var(--c-warn)"
         />
-        <Stat label="Atrasados" value={count("overdue")} sub="precisam de atenção" icon={AlertTriangle} color="var(--c-danger)" />
+        <Stat label={t("Atrasados")} value={count("overdue")} sub={t("precisam de atenção")} icon={AlertTriangle} color="var(--c-danger)" />
       </section>
 
       <section className="space-y-2">
@@ -95,8 +96,9 @@ export default function Dashboard() {
             to="/lembretes"
             className="flex items-center gap-3 rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger"
           >
-            <AlertCircle size={18} /> {count("overdue")} veículo(s) passaram a quilometragem ou a data da revisão.
-            <span className="ml-auto underline">Ver lembretes →</span>
+            <AlertCircle size={18} />{" "}
+            {tn(count("overdue"), "{n} veículo passou a quilometragem ou a data da revisão.", "{n} veículos passaram a quilometragem ou a data da revisão.")}
+            <span className="ml-auto underline">{t("Ver lembretes →")}</span>
           </Link>
         )}
         {count("soon") > 0 && (
@@ -104,41 +106,42 @@ export default function Dashboard() {
             to="/lembretes"
             className="flex items-center gap-3 rounded-xl border border-warn/30 bg-warn/10 px-4 py-3 text-sm text-warn"
           >
-            <Clock size={18} /> {count("soon")} veículo(s) dentro do prazo de aviso.
-            <span className="ml-auto underline">Ver →</span>
+            <Clock size={18} /> {tn(count("soon"), "{n} veículo dentro do prazo de aviso.", "{n} veículos dentro do prazo de aviso.")}
+            <span className="ml-auto underline">{t("Ver →")}</span>
           </Link>
         )}
         {noPhone > 0 && (
           <div className="flex items-center gap-3 rounded-xl border border-info/30 bg-info/10 px-4 py-3 text-sm text-info">
-            <MessageCircleOff size={18} /> {noPhone} veículo(s) a precisar de lembrete, mas sem número de WhatsApp registado.
+            <MessageCircleOff size={18} />{" "}
+            {tn(noPhone, "{n} veículo a precisar de lembrete, mas sem número de WhatsApp registado.", "{n} veículos a precisar de lembrete, mas sem número de WhatsApp registado.")}
           </div>
         )}
       </section>
 
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {[
-          ["/clientes", "Clientes", Users],
-          ["/veiculos", "Veículos", Car],
-          ["/lembretes", "Lembretes", Bell],
-          ["/cartoes", "Etiquetas e QR", QrCode],
+          ["/clientes", k("Clientes"), Users],
+          ["/veiculos", k("Veículos"), Car],
+          ["/lembretes", k("Lembretes"), Bell],
+          ["/cartoes", k("Etiquetas e QR"), QrCode],
         ].map(([to, label, Icon]) => (
           <Link key={to} to={to} className="card flex items-center gap-3 px-4 py-3 text-sm font-medium text-ink hover:border-brand/40">
-            <Icon size={18} className="text-brand" /> {label}
+            <Icon size={18} className="text-brand" /> {t(label)}
           </Link>
         ))}
       </section>
 
       <section>
-        <h2 className="mb-3 text-sm font-bold tracking-wide text-muted uppercase">Últimos serviços</h2>
+        <h2 className="mb-3 text-sm font-bold tracking-wide text-muted uppercase">{t("Últimos serviços")}</h2>
         {recent.length === 0 ? (
           <div className="card flex flex-col items-center gap-3 p-8 text-center">
-            <p className="font-semibold text-ink">Ainda não há serviços registados.</p>
-            <p className="text-sm text-muted">Comece por registar um cliente e o respetivo veículo.</p>
+            <p className="font-semibold text-ink">{t("Ainda não há serviços registados.")}</p>
+            <p className="text-sm text-muted">{t("Comece por registar um cliente e o respetivo veículo.")}</p>
             <div className="flex gap-2">
-              <Button onClick={() => openRecord()}>Novo registo</Button>
+              <Button onClick={() => openRecord()}>{t("Novo registo")}</Button>
               {data.vehicles.length > 0 && (
                 <Button variant="ghost" onClick={() => openService()}>
-                  Registar revisão
+                  {t("Registar revisão")}
                 </Button>
               )}
             </div>
@@ -154,7 +157,7 @@ export default function Dashboard() {
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm">
                       <Plate className="text-ink">{v.plate}</Plate>
-                      <span className="text-muted"> · {s.title}</span>
+                      <span className="text-muted"> · {t(s.title)}</span>
                     </p>
                     <p className="truncate text-xs text-subtle">
                       {fmtDate(s.date)} · {fmtKm(s.km)} {s.oil ? `· ${s.oil}` : ""}

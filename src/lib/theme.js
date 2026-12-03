@@ -1,15 +1,16 @@
+import { k } from "./i18n.js";
 // Paletas de cores do painel e do portal do cliente.
 // Cada paleta define 6 cores; as restantes (texto secundário, linhas, campos)
 // são derivadas em CSS (index.css) a partir destas.
 
 export const PALETTES = [
-  { id: "petroleo", name: "Petróleo", mode: "light", bg: "#eef3f2", surface: "#ffffff", ink: "#10282f", brand: "#0f766e", accent: "#65a30d" },
-  { id: "oceano", name: "Oceano", mode: "light", bg: "#eef2f9", surface: "#ffffff", ink: "#111c33", brand: "#2563eb", accent: "#0891b2" },
-  { id: "ameixa", name: "Ameixa", mode: "light", bg: "#f4f0f7", surface: "#ffffff", ink: "#24162e", brand: "#7c3aed", accent: "#db2777" },
-  { id: "areia", name: "Areia", mode: "light", bg: "#f5f0e7", surface: "#fffdf8", ink: "#2b2117", brand: "#b45309", accent: "#0f766e" },
-  { id: "grafite", name: "Grafite", mode: "dark", bg: "#111418", surface: "#1a1f26", ink: "#e6ebef", brand: "#06b6d4", accent: "#a3e635" },
-  { id: "floresta", name: "Floresta", mode: "dark", bg: "#0c1411", surface: "#14211c", ink: "#e2eee7", brand: "#10b981", accent: "#f59e0b" },
-  { id: "meia-noite", name: "Meia-noite", mode: "dark", bg: "#0b1020", surface: "#141b31", ink: "#e5e9f6", brand: "#6366f1", accent: "#38bdf8" },
+  { id: "petroleo", name: k("Petróleo"), mode: "light", bg: "#eef3f2", surface: "#ffffff", ink: "#10282f", brand: "#0f766e", accent: "#65a30d" },
+  { id: "oceano", name: k("Oceano"), mode: "light", bg: "#eef2f9", surface: "#ffffff", ink: "#111c33", brand: "#2563eb", accent: "#0891b2" },
+  { id: "ameixa", name: k("Ameixa"), mode: "light", bg: "#f4f0f7", surface: "#ffffff", ink: "#24162e", brand: "#7c3aed", accent: "#db2777" },
+  { id: "areia", name: k("Areia"), mode: "light", bg: "#f5f0e7", surface: "#fffdf8", ink: "#2b2117", brand: "#b45309", accent: "#0f766e" },
+  { id: "grafite", name: k("Grafite"), mode: "dark", bg: "#111418", surface: "#1a1f26", ink: "#e6ebef", brand: "#06b6d4", accent: "#a3e635" },
+  { id: "floresta", name: k("Floresta"), mode: "dark", bg: "#0c1411", surface: "#14211c", ink: "#e2eee7", brand: "#10b981", accent: "#f59e0b" },
+  { id: "meia-noite", name: k("Meia-noite"), mode: "dark", bg: "#0b1020", surface: "#141b31", ink: "#e5e9f6", brand: "#6366f1", accent: "#38bdf8" },
 ];
 
 export const DEFAULT_THEME = PALETTES[0];
@@ -44,7 +45,7 @@ export function normalizeTheme(saved, legacyBrand) {
   }
   const legacy = isHex(legacyBrand) ? legacyBrand.toLowerCase() : "";
   if (legacy && legacy !== LEGACY_DEFAULT_BRAND && legacy !== DEFAULT_THEME.brand)
-    return { ...DEFAULT_THEME, id: "custom", name: "Personalizada", brand: legacyBrand };
+    return { ...DEFAULT_THEME, id: "custom", name: k("Personalizada"), brand: legacyBrand };
   return DEFAULT_THEME;
 }
 

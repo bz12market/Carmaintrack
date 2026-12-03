@@ -1,6 +1,6 @@
 // POST /api/portal (com sessão) -> { url } do portal de faturação do Stripe,
 // onde a oficina vê faturas, troca o cartão ou cancela a subscrição.
-import { HttpError, appOrigin, getAdmin, getStripe, handle, json, userFromRequest } from "./_lib.js";
+import { HttpError, appOrigin, getAdmin, getStripe, handle, json, requestLang, stripeLocale, userFromRequest } from "./_lib.js";
 
 export const POST = handle(async (request) => {
   const user = await userFromRequest(request);
@@ -15,7 +15,7 @@ export const POST = handle(async (request) => {
   const session = await getStripe().billingPortal.sessions.create({
     customer: data.stripe_customer_id,
     return_url: `${appOrigin(request)}/app/personalizar`,
-    locale: "pt",
+    locale: stripeLocale(requestLang(request)),
   });
   return json(200, { url: session.url });
 });

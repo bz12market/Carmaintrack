@@ -1,5 +1,6 @@
 import { Wrench } from "lucide-react";
 import { go } from "../lib/router.js";
+import LanguageSelect from "./LanguageSelect.jsx";
 
 /** Logótipo do produto (não da oficina), usado nas páginas públicas. */
 export function Brand({ size = 36, onClick }) {
@@ -48,6 +49,9 @@ export function AuthShell({ title, subtitle, children }) {
   return (
     <div className="flex min-h-dvh flex-col items-center justify-center p-4">
       <div className="w-full max-w-sm">
+        <div className="mb-2 flex justify-end">
+          <LanguageSelect compact />
+        </div>
         <div className="mb-8 flex flex-col items-center gap-3 text-center">
           <Brand size={44} />
           {title && <h1 className="mt-2 text-xl font-bold text-ink">{title}</h1>}

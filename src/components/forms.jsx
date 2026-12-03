@@ -9,6 +9,7 @@ import {
   filterIcon,
   filterNames,
   filterShort,
+  fmtKm,
   serviceIcon,
   SERVICE_TITLES,
   addMonths,
@@ -19,6 +20,10 @@ import {
 } from "../lib/util.js";
 import { Button, Field, Modal, VehiclePhoto } from "./ui.jsx";
 import PartIcon from "./PartIcons.jsx";
+import { t } from "../lib/i18n.js";
+
+// Serviço do catálogo (guardado com o nome em português e mostrado traduzido)?
+const catalogName = (name) => EXTRA_SERVICES.some((x) => x.name === name);
 
 const toInt = (v) => (v === "" || v == null ? null : parseInt(String(v).replace(/\D/g, ""), 10));
 
@@ -43,7 +48,7 @@ export function RecordForm({ vehicle, clientId: presetClientId, onClose }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
 
-  const setField = (k) => (e) => setV((x) => ({ ...x, [k]: e.target.value }));
+  const setField = (key) => (e) => setV((x) => ({ ...x, [key]: e.target.value }));
 
   // Identificação automática pela matrícula: preenche marca, modelo/motor e ano;
   // o utilizador só confirma (ou corrige, o que também conta como confirmação).
@@ -52,7 +57,7 @@ export function RecordForm({ vehicle, clientId: presetClientId, onClose }) {
 
   async function identify() {
     const plate = normalizePlate(v.plate);
-    if (!isFullPlate(plate)) return setLookup({ status: "error", message: "Escreva a matrícula completa (AA-00-AA)." });
+    if (!isFullPlate(plate)) return setLookup({ status: "error", message: t("Escreva a matrícula completa (AA-00-AA).") });
     looked.current = plate;
     setLookup({ status: "loading" });
     try {
@@ -81,8 +86,8 @@ export function RecordForm({ vehicle, clientId: presetClientId, onClose }) {
   }, [v.plate, editing]);
 
   // Corrigir a marca ou o modelo à mão conta como confirmação.
-  const setIdentified = (k) => (e) => {
-    setField(k)(e);
+  const setIdentified = (key) => (e) => {
+    setField(key)(e);
     if (lookup.status === "found") setLookup((l) => ({ ...l, confirmed: true }));
   };
 
@@ -90,17 +95,17 @@ export function RecordForm({ vehicle, clientId: presetClientId, onClose }) {
     e.preventDefault();
     setErr("");
     const plate = normalizePlate(v.plate);
-    if (!plate) return setErr("Indica a matrícula.");
+    if (!plate) return setErr(t("Indica a matrícula."));
     const dup = data.vehicles.find((x) => normalizePlate(x.plate) === plate && x.id !== vehicle?.id);
-    if (dup) return setErr(`Já existe um veículo com a matrícula ${plate}.`);
-    if (clientMode === "new" && !client.name.trim()) return setErr("Indica o nome do cliente.");
+    if (dup) return setErr(t("Já existe um veículo com a matrícula {plate}.", { plate }));
+    if (clientMode === "new" && !client.name.trim()) return setErr(t("Indica o nome do cliente."));
     if (lookup.status === "found" && !lookup.confirmed)
-      return setErr("Confirme se a marca e o modelo identificados pela matrícula estão corretos.");
+      return setErr(t("Confirme se a marca e o modelo identificados pela matrícula estão corretos."));
     // Na demo, verifica os limites antes de gravar (para não ficar um cliente sem veículo).
     if (isDemo && !editing) {
       if (data.vehicles.length >= DEMO_LIMITS.vehicles) return setErr(demoLimitMessage("vehicles"));
       if (clientMode === "new" && data.clients.length >= DEMO_LIMITS.clients)
-        return setErr(`${demoLimitMessage("clients")} Também pode escolher um cliente existente.`);
+        return setErr(`${demoLimitMessage("clients")} ${t("Também pode escolher um cliente existente.")}`);
     }
 
     setBusy(true);
@@ -130,22 +135,22 @@ export function RecordForm({ vehicle, clientId: presetClientId, onClose }) {
   }
 
   return (
-    <Modal title={editing ? "Editar veículo" : "Novo registo"} onClose={onClose} wide>
+    <Modal title={editing ? t("Editar veículo") : t("Novo registo")} onClose={onClose} wide>
       <form onSubmit={submit} className="space-y-6">
         <section className="space-y-3">
-          <h3 className="text-sm font-bold text-ink">Cliente</h3>
+          <h3 className="text-sm font-bold text-ink">{t("Cliente")}</h3>
           {data.clients.length > 0 && (
             <div className="flex gap-2">
               {[
-                ["new", "Novo cliente"],
-                ["existing", "Cliente existente"],
-              ].map(([k, l]) => (
+                ["new", t("Novo cliente")],
+                ["existing", t("Cliente existente")],
+              ].map(([id, l]) => (
                 <button
-                  key={k}
+                  key={id}
                   type="button"
-                  onClick={() => setClientMode(k)}
+                  onClick={() => setClientMode(id)}
                   className={`rounded-full px-3 py-1.5 text-xs font-semibold ${
-                    clientMode === k ? "bg-brand text-on-brand" : "bg-ink/5 text-ink-2"
+                    clientMode === id ? "bg-brand text-on-brand" : "bg-ink/5 text-ink-2"
                   }`}
                 >
                   {l}
@@ -154,9 +159,9 @@ export function RecordForm({ vehicle, clientId: presetClientId, onClose }) {
             </div>
           )}
           {clientMode === "existing" ? (
-            <Field label="Proprietário">
+            <Field label={t("Proprietário")}>
               <select className="input" value={clientId} onChange={(e) => setClientId(e.target.value)}>
-                <option value="">— Sem proprietário —</option>
+                <option value="">{t("— Sem proprietário —")}</option>
                 {[...data.clients]
                   .sort((a, b) => a.name.localeCompare(b.name))
                   .map((c) => (
@@ -168,15 +173,15 @@ export function RecordForm({ vehicle, clientId: presetClientId, onClose }) {
             </Field>
           ) : (
             <div className="grid gap-3 sm:grid-cols-2">
-              <Field label="Nome" className="sm:col-span-2">
+              <Field label={t("Nome")} className="sm:col-span-2">
                 <input
                   className="input"
                   value={client.name}
                   onChange={(e) => setClient({ ...client, name: e.target.value })}
-                  placeholder="Ex.: Inês Martins"
+                  placeholder={t("Ex.: Inês Martins")}
                 />
               </Field>
-              <Field label="Telemóvel / WhatsApp">
+              <Field label={t("Telemóvel / WhatsApp")}>
                 <input
                   className="input"
                   inputMode="tel"
@@ -185,7 +190,7 @@ export function RecordForm({ vehicle, clientId: presetClientId, onClose }) {
                   placeholder="912 345 678"
                 />
               </Field>
-              <Field label="Email (opcional)">
+              <Field label={t("Email (opcional)")}>
                 <input
                   className="input"
                   type="email"
@@ -198,9 +203,9 @@ export function RecordForm({ vehicle, clientId: presetClientId, onClose }) {
         </section>
 
         <section className="space-y-3">
-          <h3 className="text-sm font-bold text-ink">Veículo</h3>
+          <h3 className="text-sm font-bold text-ink">{t("Veículo")}</h3>
           <div className="grid gap-3 sm:grid-cols-2">
-            <Field label="Matrícula">
+            <Field label={t("Matrícula")}>
               <div className="flex gap-2">
                 <input
                   className="input font-plate tracking-widest uppercase"
@@ -215,17 +220,17 @@ export function RecordForm({ vehicle, clientId: presetClientId, onClose }) {
                   onClick={identify}
                   disabled={lookup.status === "loading"}
                   className="flex shrink-0 items-center gap-1.5 rounded-xl border border-line bg-surface px-3 text-sm font-medium text-ink-2 hover:bg-ink/5 disabled:opacity-50"
-                  title="Identificar marca e modelo pela matrícula"
+                  title={t("Identificar marca e modelo pela matrícula")}
                 >
                   {lookup.status === "loading" ? <Loader2 size={16} className="animate-spin" /> : <Search size={16} />}
-                  <span className="hidden sm:inline">Identificar</span>
+                  <span className="hidden sm:inline">{t("Identificar")}</span>
                 </button>
               </div>
             </Field>
-            <Field label="Quilometragem atual">
+            <Field label={t("Quilometragem atual")}>
               <input className="input" inputMode="numeric" value={v.current_km ?? ""} onChange={setField("current_km")} />
             </Field>
-            <Field label="Marca">
+            <Field label={t("Marca")}>
               <input
                 className={`input ${lookup.status === "found" && !lookup.confirmed ? "!border-warn" : ""}`}
                 value={v.make || ""}
@@ -233,7 +238,7 @@ export function RecordForm({ vehicle, clientId: presetClientId, onClose }) {
                 placeholder="Renault"
               />
             </Field>
-            <Field label="Modelo / motor">
+            <Field label={t("Modelo / motor")}>
               <input
                 className={`input ${lookup.status === "found" && !lookup.confirmed ? "!border-warn" : ""}`}
                 value={v.model || ""}
@@ -241,14 +246,14 @@ export function RecordForm({ vehicle, clientId: presetClientId, onClose }) {
                 placeholder="Captur 1.3 TCe"
               />
             </Field>
-            <Field label="Ano">
+            <Field label={t("Ano")}>
               <input className="input" inputMode="numeric" value={v.year ?? ""} onChange={setField("year")} />
             </Field>
-            <Field label="Fotografia (opcional)">
+            <Field label={t("Fotografia (opcional)")}>
               <label className="input flex cursor-pointer items-center gap-3">
                 <VehiclePhoto vehicle={v} className="h-8 w-12 rounded-md" />
                 <span className="flex items-center gap-1.5 text-ink-2">
-                  <ImagePlus size={16} /> {v.photo_url ? "Trocar" : "Escolher"}
+                  <ImagePlus size={16} /> {v.photo_url ? t("Trocar") : t("Escolher")}
                 </span>
                 <input type="file" accept="image/*" className="hidden" onChange={pickPhoto} />
               </label>
@@ -266,7 +271,7 @@ export function RecordForm({ vehicle, clientId: presetClientId, onClose }) {
               onChange={(e) => setV({ ...v, reminders_enabled: e.target.checked })}
               className="accent-[var(--brand)]"
             />
-            Incluir nos lembretes de revisão
+            {t("Incluir nos lembretes de revisão")}
           </label>
         </section>
 
@@ -274,10 +279,10 @@ export function RecordForm({ vehicle, clientId: presetClientId, onClose }) {
 
         <div className="flex justify-end gap-2">
           <Button variant="ghost" onClick={onClose}>
-            Cancelar
+            {t("Cancelar")}
           </Button>
           <Button type="submit" disabled={busy}>
-            {editing ? "Guardar" : "Criar registo"}
+            {editing ? t("Guardar") : t("Criar registo")}
           </Button>
         </div>
       </form>
@@ -292,12 +297,12 @@ export function ClientForm({ client, onClose }) {
   const [c, setC] = useState(client || { name: "", phone: "", email: "", notes: "" });
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
-  const set = (k) => (e) => setC({ ...c, [k]: e.target.value });
+  const set = (key) => (e) => setC({ ...c, [key]: e.target.value });
 
   async function submit(e) {
     e.preventDefault();
     setErr("");
-    if (!c.name.trim()) return setErr("Indique o nome do cliente.");
+    if (!c.name.trim()) return setErr(t("Indique o nome do cliente."));
     setBusy(true);
     try {
       const saved = await save("clients", { ...c, name: c.name.trim() });
@@ -310,27 +315,27 @@ export function ClientForm({ client, onClose }) {
   }
 
   return (
-    <Modal title={editing ? "Editar cliente" : "Novo cliente"} onClose={onClose}>
+    <Modal title={editing ? t("Editar cliente") : t("Novo cliente")} onClose={onClose}>
       <form onSubmit={submit} className="space-y-3">
-        <Field label="Nome">
-          <input className="input" value={c.name} onChange={set("name")} placeholder="Ex.: Inês Martins" autoFocus={!editing} />
+        <Field label={t("Nome")}>
+          <input className="input" value={c.name} onChange={set("name")} placeholder={t("Ex.: Inês Martins")} autoFocus={!editing} />
         </Field>
-        <Field label="Telemóvel / WhatsApp">
+        <Field label={t("Telemóvel / WhatsApp")}>
           <input className="input" inputMode="tel" value={c.phone || ""} onChange={set("phone")} placeholder="912 345 678" />
         </Field>
-        <Field label="Email">
+        <Field label={t("Email")}>
           <input className="input" type="email" value={c.email || ""} onChange={set("email")} />
         </Field>
-        <Field label="Notas internas">
+        <Field label={t("Notas internas")}>
           <textarea className="input" value={c.notes || ""} onChange={set("notes")} />
         </Field>
         {err && <p className="rounded-xl bg-danger/10 px-3 py-2 text-sm text-danger">{err}</p>}
         <div className="flex justify-end gap-2 pt-2">
           <Button variant="ghost" onClick={onClose}>
-            Cancelar
+            {t("Cancelar")}
           </Button>
           <Button type="submit" disabled={busy}>
-            {editing ? "Guardar" : "Criar cliente"}
+            {editing ? t("Guardar") : t("Criar cliente")}
           </Button>
         </div>
       </form>
@@ -343,31 +348,31 @@ function PlateLookupStatus({ lookup, vehicle, onConfirm }) {
   if (lookup.status === "loading")
     return (
       <p className="flex items-center gap-2 text-sm text-muted">
-        <Loader2 size={16} className="animate-spin" /> A identificar o veículo pela matrícula…
+        <Loader2 size={16} className="animate-spin" /> {t("A identificar o veículo pela matrícula…")}
       </p>
     );
   if (lookup.status === "notfound")
-    return <p className="text-sm text-muted">Não encontrámos esta matrícula. Preencha a marca e o modelo.</p>;
+    return <p className="text-sm text-muted">{t("Não encontrámos esta matrícula. Preencha a marca e o modelo.")}</p>;
   if (lookup.status === "error") return <p className="text-sm text-danger">{lookup.message}</p>;
   if (lookup.status === "off")
-    return <p className="text-xs text-subtle">A identificação automática pela matrícula não está ativa. Preencha a marca e o modelo.</p>;
+    return <p className="text-xs text-subtle">{t("A identificação automática pela matrícula não está ativa. Preencha a marca e o modelo.")}</p>;
   if (lookup.status !== "found") return null;
   const summary = [vehicle.make, vehicle.model, vehicle.year].filter(Boolean).join(" · ");
   if (lookup.confirmed)
     return (
       <p className="flex items-center gap-2 text-sm text-ok">
-        <CheckCircle2 size={16} /> Dados do veículo confirmados.
+        <CheckCircle2 size={16} /> {t("Dados do veículo confirmados.")}
       </p>
     );
   return (
     <div className="flex flex-wrap items-center gap-3 rounded-xl border border-warn/40 bg-warn/10 px-3 py-2.5 text-sm">
       <Sparkles size={18} className="shrink-0 text-warn" />
       <p className="min-w-0 flex-1 text-ink">
-        Identificámos <b>{summary}</b>. Confirme se está correto ou corrija a marca e o modelo.
-        {lookup.data?.sample && <span className="block text-xs text-muted">Na demonstração, os dados são de exemplo.</span>}
+        {t("Identificámos {vehicle}. Confirme se está correto ou corrija a marca e o modelo.", { vehicle: summary })}
+        {lookup.data?.sample && <span className="block text-xs text-muted">{t("Na demonstração, os dados são de exemplo.")}</span>}
       </p>
       <Button onClick={onConfirm} className="!py-2">
-        <CheckCircle2 size={16} /> Está correto
+        <CheckCircle2 size={16} /> {t("Está correto")}
       </Button>
     </div>
   );
@@ -381,7 +386,14 @@ export function ServiceForm({ vehicleId, service, onClose }) {
   const vehicle = data.vehicles.find((x) => x.id === vid);
 
   const initial = () => {
-    if (service) return { ...service, extras: service.extras || [], filters: filterNames(service.filters) };
+        // Textos de exemplo (demo) passam para a língua atual ao editar.
+    if (service)
+      return {
+        ...service,
+        notes: t(service.notes) || "",
+        extras: (service.extras || []).map((x) => ({ ...x, note: t(x.note) || "" })),
+        filters: filterNames(service.filters),
+      };
     const km = vehicle?.current_km || "";
     const date = todayISO();
     return {
@@ -448,7 +460,7 @@ export function ServiceForm({ vehicleId, service, onClose }) {
   async function submit(e) {
     e.preventDefault();
     setErr("");
-    if (!vehicle) return setErr("Escolhe o veículo.");
+    if (!vehicle) return setErr(t("Escolha o veículo."));
     setBusy(true);
     try {
       const km = toInt(s.km);
@@ -470,12 +482,12 @@ export function ServiceForm({ vehicleId, service, onClose }) {
   }
 
   return (
-    <Modal title={service ? "Editar serviço" : "Registar revisão"} onClose={onClose} wide>
+    <Modal title={service ? t("Editar serviço") : t("Registar revisão")} onClose={onClose} wide>
       <form onSubmit={submit} className="space-y-5">
         {!vehicleId && !service ? (
-          <Field label="Veículo">
+          <Field label={t("Veículo")}>
             <select className="input" value={vid} onChange={(e) => chooseVehicle(e.target.value)} autoFocus>
-              <option value="">— Escolher —</option>
+              <option value="">{t("— Escolher —")}</option>
               {[...data.vehicles]
                 .sort((a, b) => a.plate.localeCompare(b.plate))
                 .map((x) => (
@@ -485,7 +497,7 @@ export function ServiceForm({ vehicleId, service, onClose }) {
                 ))}
             </select>
             {data.vehicles.length === 0 && (
-              <p className="mt-2 text-xs text-muted">Ainda não há veículos. Cria primeiro um "Novo registo".</p>
+              <p className="mt-2 text-xs text-muted">{t("Ainda não há veículos. Cria primeiro um \"Novo registo\".")}</p>
             )}
           </Field>
         ) : (
@@ -497,28 +509,30 @@ export function ServiceForm({ vehicleId, service, onClose }) {
         )}
 
         <div className="grid gap-3 sm:grid-cols-3">
-          <Field label="Tipo de serviço">
+          <Field label={t("Tipo de serviço")}>
             <select className="input" value={s.title} onChange={(e) => update({ title: e.target.value })}>
-              {[...new Set([...SERVICE_TITLES, s.title])].map((t) => (
-                <option key={t}>{t}</option>
+              {[...new Set([...SERVICE_TITLES, s.title])].map((title) => (
+                <option key={title} value={title}>
+                  {t(title)}
+                </option>
               ))}
             </select>
           </Field>
-          <Field label="Data">
+          <Field label={t("Data")}>
             <input type="date" className="input" value={s.date} onChange={(e) => update({ date: e.target.value })} required />
           </Field>
-          <Field label="Quilometragem">
+          <Field label={t("Quilometragem")}>
             <input className="input" inputMode="numeric" value={s.km ?? ""} onChange={(e) => update({ km: e.target.value })} />
           </Field>
         </div>
 
-        <Field label="Óleo utilizado">
+        <Field label={t("Óleo utilizado")}>
           <input
             className="input"
             list="oils"
             value={s.oil || ""}
             onChange={(e) => update({ oil: e.target.value })}
-            placeholder="Ex.: Castrol Edge 5W-30 LL"
+            placeholder={t("Ex.: Castrol Edge 5W-30 LL")}
           />
           <datalist id="oils">
             {oils.map((o) => (
@@ -528,7 +542,7 @@ export function ServiceForm({ vehicleId, service, onClose }) {
         </Field>
 
         <div>
-          <span className="label">Filtros substituídos</span>
+          <span className="label">{t("Filtros substituídos")}</span>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             {FILTERS.map((f) => {
               const on = s.filters.includes(f);
@@ -538,7 +552,7 @@ export function ServiceForm({ vehicleId, service, onClose }) {
                   type="button"
                   role="checkbox"
                   aria-checked={on}
-                  aria-label={f}
+                  aria-label={t(f)}
                   onClick={() => toggleFilter(f)}
                   className={`flex items-center gap-2.5 rounded-xl border px-2.5 py-2 text-left text-sm transition ${
                     on ? "border-brand bg-brand/15 text-ink" : "border-line bg-field text-ink-2 hover:border-brand/50"
@@ -560,8 +574,8 @@ export function ServiceForm({ vehicleId, service, onClose }) {
         </div>
 
         <div>
-          <span className="label">Serviços adicionais</span>
-          <p className="mb-2 text-xs text-muted">Toque no que foi feito e escreva uma nota (opcional). O cliente vê esta lista no histórico.</p>
+          <span className="label">{t("Serviços adicionais")}</span>
+          <p className="mb-2 text-xs text-muted">{t("Toque no que foi feito e escreva uma nota (opcional). O cliente vê esta lista no histórico.")}</p>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {EXTRA_SERVICES.map((x) => {
               const on = s.extras.some((y) => y.name === x.name);
@@ -576,7 +590,7 @@ export function ServiceForm({ vehicleId, service, onClose }) {
                   }`}
                 >
                   <PartIcon name={x.icon} size={36} />
-                  <span className="font-medium">{x.name}</span>
+                  <span className="min-w-0 font-medium break-words hyphens-auto">{t(x.name)}</span>
                   {on && (
                     <CheckCircle2 size={16} className="absolute top-1 right-1 rounded-full bg-surface text-brand" />
                   )}
@@ -591,7 +605,7 @@ export function ServiceForm({ vehicleId, service, onClose }) {
               <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-ink/5">
                 <Plus size={18} />
               </span>
-              Outro serviço
+              {t("Outro serviço")}
             </button>
           </div>
 
@@ -602,16 +616,16 @@ export function ServiceForm({ vehicleId, service, onClose }) {
                   <PartIcon name={serviceIcon(x.name)} size={32} />
                   <input
                     className="input min-w-0 flex-[2]"
-                    placeholder="Serviço (ex.: Pastilhas de travão)"
-                    aria-label="Serviço"
-                    value={x.name}
+                    placeholder={t("Serviço (ex.: Pastilhas de travão)")}
+                    aria-label={t("Serviço")}
+                    value={catalogName(x.name) ? t(x.name) : x.name}
                     ref={(el) => focusIf(el, `${i}:name`)}
                     onChange={(e) => setExtra(i, { name: e.target.value })}
                   />
                   <input
                     className="input min-w-0 flex-[3]"
-                    placeholder="Nota (ex.: pastilhas dianteiras a 70%)"
-                    aria-label="Nota"
+                    placeholder={t("Nota (ex.: pastilhas dianteiras a 70%)")}
+                    aria-label={t("Nota")}
                     value={x.note || ""}
                     ref={(el) => focusIf(el, `${i}:note`)}
                     onChange={(e) => setExtra(i, { note: e.target.value })}
@@ -620,7 +634,7 @@ export function ServiceForm({ vehicleId, service, onClose }) {
                     type="button"
                     className="rounded-xl p-2 text-subtle hover:bg-danger/10 hover:text-danger"
                     onClick={() => setS((p) => ({ ...p, extras: p.extras.filter((_, j) => j !== i) }))}
-                    aria-label="Remover"
+                    aria-label={t("Remover")}
                   >
                     <Trash2 size={18} />
                   </button>
@@ -630,13 +644,13 @@ export function ServiceForm({ vehicleId, service, onClose }) {
           )}
         </div>
 
-        <Field label="Observações (visíveis para o cliente)">
+        <Field label={t("Observações (visíveis para o cliente)")}>
           <textarea className="input min-h-20" value={s.notes || ""} onChange={(e) => update({ notes: e.target.value })} />
         </Field>
 
         <div className="rounded-2xl border border-brand/30 bg-brand/5 p-4">
           <div className="mb-3 flex items-center justify-between gap-2">
-            <h3 className="text-sm font-bold text-ink">Próxima revisão</h3>
+            <h3 className="text-sm font-bold text-ink">{t("Próxima revisão")}</h3>
             <label className="flex items-center gap-2 text-xs text-muted">
               <input
                 type="checkbox"
@@ -644,12 +658,11 @@ export function ServiceForm({ vehicleId, service, onClose }) {
                 onChange={(e) => setAutoNext(e.target.checked)}
                 className="accent-[var(--brand)]"
               />
-              Calcular automaticamente (+{w.default_interval_km.toLocaleString("pt-PT")} km / {w.default_interval_months}{" "}
-              meses)
+              {t("Calcular automaticamente (+{km} / {months} meses)", { km: fmtKm(w.default_interval_km), months: w.default_interval_months })}
             </label>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
-            <Field label="Aos (km)">
+            <Field label={t("Aos (km)")}>
               <input
                 className="input"
                 inputMode="numeric"
@@ -660,7 +673,7 @@ export function ServiceForm({ vehicleId, service, onClose }) {
                 }}
               />
             </Field>
-            <Field label="Até (data)">
+            <Field label={t("Até (data)")}>
               <input
                 type="date"
                 className="input"
@@ -672,17 +685,17 @@ export function ServiceForm({ vehicleId, service, onClose }) {
               />
             </Field>
           </div>
-          <p className="mt-2 text-xs text-subtle">Vence pelo que chegar primeiro. Deixa um dos campos vazio para usar só o outro.</p>
+          <p className="mt-2 text-xs text-subtle">{t("Vence pelo que chegar primeiro. Deixa um dos campos vazio para usar só o outro.")}</p>
         </div>
 
         {err && <p className="rounded-xl bg-danger/10 px-3 py-2 text-sm text-danger">{err}</p>}
 
         <div className="flex justify-end gap-2">
           <Button variant="ghost" onClick={onClose}>
-            Cancelar
+            {t("Cancelar")}
           </Button>
           <Button type="submit" disabled={busy}>
-            Guardar serviço
+            {t("Guardar serviço")}
           </Button>
         </div>
       </form>

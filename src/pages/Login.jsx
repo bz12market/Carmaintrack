@@ -3,6 +3,7 @@ import { signIn, sendPasswordReset } from "../lib/db.js";
 import { go } from "../lib/router.js";
 import { Button, Field } from "../components/ui.jsx";
 import { AuthShell, GoLink } from "../components/Brand.jsx";
+import { t } from "../lib/i18n.js";
 
 // As contas só são criadas depois de subscrever (ver /registo), por isso aqui
 // não há "criar conta": quem não é cliente é encaminhado para os planos.
@@ -23,14 +24,14 @@ export default function Login() {
         if (!window.location.pathname.startsWith("/app")) go("/app");
       } else {
         await sendPasswordReset(email.trim());
-        setMsg({ ok: true, text: "Se existir uma conta com este email, vai receber um link para definir uma nova palavra-passe." });
+        setMsg({ ok: true, text: t("Se existir uma conta com este email, vai receber um link para definir uma nova palavra-passe.") });
       }
     } catch (err) {
       const text = /invalid login/i.test(err.message)
-        ? "Email ou palavra-passe incorretos."
+        ? t("Email ou palavra-passe incorretos.")
         : /rate limit/i.test(err.message)
-          ? "Demasiados pedidos. Aguarde alguns minutos e tente de novo."
-          : err.message;
+          ? t("Demasiados pedidos. Aguarde alguns minutos e tente de novo.")
+          : t(err.message);
       setMsg({ ok: false, text });
     }
     setBusy(false);
@@ -38,15 +39,15 @@ export default function Login() {
 
   return (
     <AuthShell
-      title={mode === "login" ? "Entrar no painel" : "Recuperar palavra-passe"}
-      subtitle="Histórico digital e lembretes para oficinas"
+      title={mode === "login" ? t("Entrar no painel") : t("Recuperar palavra-passe")}
+      subtitle={t("Histórico digital e lembretes para oficinas")}
     >
       <form onSubmit={submit} className="card space-y-4 p-5">
-        <Field label="Email">
+        <Field label={t("Email")}>
           <input className="input" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
         </Field>
         {mode === "login" && (
-          <Field label="Palavra-passe">
+          <Field label={t("Palavra-passe")}>
             <input
               className="input"
               type="password"
@@ -63,7 +64,7 @@ export default function Login() {
           </p>
         )}
         <Button type="submit" disabled={busy} className="w-full">
-          {mode === "login" ? "Entrar" : "Enviar link"}
+          {mode === "login" ? t("Entrar") : t("Enviar link")}
         </Button>
         <button
           type="button"
@@ -73,17 +74,17 @@ export default function Login() {
           }}
           className="w-full text-center text-sm text-muted hover:text-ink"
         >
-          {mode === "login" ? "Esqueci-me da palavra-passe" : "Voltar ao login"}
+          {mode === "login" ? t("Esqueci-me da palavra-passe") : t("Voltar ao login")}
         </button>
       </form>
       <p className="mt-6 text-center text-sm text-muted">
-        Ainda não é cliente?{" "}
+        {t("Ainda não é cliente?")}{" "}
         <GoLink to="/#precos" className="font-semibold text-brand hover:underline">
-          Ver planos
+          {t("Ver planos")}
         </GoLink>{" "}
-        ou{" "}
+        {t("ou")}{" "}
         <GoLink to="/demo" className="font-semibold text-brand hover:underline">
-          experimentar a demo
+          {t("experimentar a demo")}
         </GoLink>
       </p>
     </AuthShell>

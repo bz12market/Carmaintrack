@@ -4,6 +4,7 @@
 // impressora escolhida. A configuração é por computador (localStorage).
 import { toPng } from "html-to-image";
 import { api } from "./db.js";
+import { t } from "./i18n.js";
 
 const KEY = "carmaintrack-print";
 const DEFAULTS = { enabled: false, printer: "", dpi: 203 };
@@ -60,7 +61,7 @@ export async function connectQz() {
       await qz.websocket.connect({ retries: 1, delay: 1 });
     } catch {
       throw new Error(
-        "Não foi possível ligar ao QZ Tray. Confirme que está instalado e aberto neste computador (ícone junto ao relógio)."
+        t("Não foi possível ligar ao QZ Tray. Confirme que está instalado e aberto neste computador (ícone junto ao relógio).")
       );
     }
   }
@@ -97,7 +98,7 @@ export async function waitForLabels(container, timeout = 4000) {
     if (ready) return labels;
     await new Promise((r) => setTimeout(r, 50));
   }
-  throw new Error("As etiquetas não ficaram prontas a tempo. Tente de novo.");
+  throw new Error(t("As etiquetas não ficaram prontas a tempo. Tente de novo."));
 }
 
 /**
@@ -106,7 +107,7 @@ export async function waitForLabels(container, timeout = 4000) {
  */
 export async function printLabelsDirect(nodes, { size, mode, copies = 1 }) {
   const prefs = readPrintPrefs();
-  if (!prefs.printer) throw new Error("Escolha a impressora de etiquetas em Personalizar → Impressão direta.");
+  if (!prefs.printer) throw new Error(t("Escolha a impressora de etiquetas em Personalizar → Impressão direta."));
   const qz = await connectQz();
   const images = await labelsToImages(nodes, prefs.dpi);
   const config = qz.configs.create(prefs.printer, {

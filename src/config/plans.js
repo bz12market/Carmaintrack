@@ -4,39 +4,45 @@
 // Os preços são sem IVA; o IVA é acrescentado pelo Stripe (STRIPE_TAX_RATE_ID).
 // Um plano com enabled: false não aparece nem pode ser subscrito.
 
+// k() marca o texto para tradução (src/locales); é traduzido na landing page.
+// (Sem importar i18n.js: este ficheiro também é usado pelo servidor, em api/.)
+const k = (text) => text;
+
 export const TRIAL_DAYS = 14;
 
 export const PLANS = [
   {
     id: "mensal",
     enabled: true,
-    name: "Mensal",
-    price: "11,98 €",
-    period: "/mês",
-    note: "+ IVA · cancele quando quiser",
+    name: k("Mensal"),
+    amount: 11.98, // € sem IVA; o texto é formatado na língua escolhida (11,98 € / €11.98)
+    period: k("/mês"),
+    note: k("+ IVA · cancele quando quiser"),
     highlight: false,
   },
   {
     id: "anual",
     enabled: true,
-    name: "Anual",
-    price: "115 €",
-    period: "/ano",
-    note: "+ IVA · equivale a 9,58 €/mês",
+    name: k("Anual"),
+    amount: 115,
+    period: k("/ano"),
     // 12 × 11,98 € = 143,76 €; 115 € é 20% menos (poupa 28,76 € por ano).
-    saving: "Poupa 28,76 € por ano face ao mensal",
-    badge: "Poupe 20%",
+    note: k("+ IVA · equivale a {monthly}/mês"),
+    saving: k("Poupa {saved} por ano face ao mensal"),
+    monthly: 9.58, // 115 / 12
+    saved: 28.76, // 12 × 11,98 − 115
+    badge: k("Poupe 20%"),
     highlight: true,
   },
 ];
 
 export const PLAN_FEATURES = [
-  "Veículos e clientes ilimitados",
-  "Histórico digital com a sua marca",
-  "Etiquetas QR para o para-brisas",
-  "Lembretes de revisão por WhatsApp",
-  "Portal do cliente sem instalar nada",
-  "Atualizações incluídas",
+  k("Veículos e clientes ilimitados"),
+  k("Histórico digital com a sua marca"),
+  k("Etiquetas QR para o para-brisas"),
+  k("Lembretes de revisão por WhatsApp"),
+  k("Portal do cliente sem instalar nada"),
+  k("Atualizações incluídas"),
 ];
 
 export const enabledPlans = () => PLANS.filter((p) => p.enabled);

@@ -19,6 +19,7 @@ import { Button, Field, Link, Modal, Plate, StatusBadge, VehiclePhoto, Empty } f
 import History from "../components/History.jsx";
 import VehiclePhotos from "../components/VehiclePhotos.jsx";
 import PartIcon from "../components/PartIcons.jsx";
+import { t, tn } from "../lib/i18n.js";
 
 /** Mosaico com ícone ilustrado (quilometragem, óleo, filtros, ...). */
 function Stat({ icon, label, value, sub, onClick, accent }) {
@@ -47,16 +48,16 @@ function KmForm({ vehicle, onClose }) {
     onClose();
   }
   return (
-    <Modal title="Atualizar quilometragem" onClose={onClose}>
+    <Modal title={t("Atualizar quilometragem")} onClose={onClose}>
       <form onSubmit={submit} className="space-y-4">
-        <Field label="Quilometragem atual">
+        <Field label={t("Quilometragem atual")}>
           <input className="input" inputMode="numeric" autoFocus value={km} onChange={(e) => setKm(e.target.value)} />
         </Field>
         <div className="flex justify-end gap-2">
           <Button variant="ghost" onClick={onClose}>
-            Cancelar
+            {t("Cancelar")}
           </Button>
-          <Button type="submit">Guardar</Button>
+          <Button type="submit">{t("Guardar")}</Button>
         </div>
       </form>
     </Modal>
@@ -72,9 +73,9 @@ export default function VehicleDetail({ id }) {
 
   if (!v)
     return (
-      <Empty title="Veículo não encontrado">
+      <Empty title={t("Veículo não encontrado")}>
         <Link to="/veiculos" className="text-brand underline">
-          Voltar à lista
+          {t("Voltar à lista")}
         </Link>
       </Empty>
     );
@@ -90,12 +91,12 @@ export default function VehicleDetail({ id }) {
       setCopied(true);
       setTimeout(() => setCopied(false), 1500);
     } catch {
-      prompt("Copie o link:", url);
+      prompt(t("Copie o link:"), url);
     }
   }
 
   async function del() {
-    if (!confirm(`Eliminar o veículo ${v.plate} e todo o seu histórico? Esta ação não pode ser desfeita.`)) return;
+    if (!confirm(t("Eliminar o veículo {plate} e todo o seu histórico? Esta ação não pode ser desfeita.", { plate: v.plate }))) return;
     await remove("vehicles", v.id);
     navigate("/veiculos");
   }
@@ -106,10 +107,10 @@ export default function VehicleDetail({ id }) {
         <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-ok/30 bg-ok/10 p-4">
           <Check className="text-ok" size={20} />
           <p className="flex-1 text-sm text-ok">
-            Serviço guardado. Imprima a etiqueta com a próxima revisão e cole-a no para-brisas antes de entregar o carro.
+            {t("Serviço guardado. Imprima a etiqueta com a próxima revisão e cole-a no para-brisas antes de entregar o carro.")}
           </p>
           <Button onClick={() => navigate(`/cartoes?v=${v.id}&imprimir=1`)}>
-            <Printer size={16} /> Imprimir etiqueta
+            <Printer size={16} /> {t("Imprimir etiqueta")}
           </Button>
           <button
             onClick={() => {
@@ -117,14 +118,14 @@ export default function VehicleDetail({ id }) {
               setLabelHint(false);
             }}
             className="rounded-lg p-1.5 text-ok/70 hover:bg-ink/10"
-            aria-label="Fechar"
+            aria-label={t("Fechar")}
           >
             <X size={18} />
           </button>
         </div>
       )}
       <Link to="/veiculos" className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink">
-        <ArrowLeft size={16} /> Veículos
+        <ArrowLeft size={16} /> {t("Veículos")}
       </Link>
 
       <section className="card overflow-hidden">
@@ -139,46 +140,46 @@ export default function VehicleDetail({ id }) {
         </div>
         <div className="p-4">
           <div>
-            <p className="label">Proprietário</p>
+            <p className="label">{t("Proprietário")}</p>
             {c ? (
               <Link to={`/clientes/${c.id}`} className="group block text-left">
                 <p className="font-semibold text-ink group-hover:underline">{c.name}</p>
-                <p className="text-sm text-muted">{c.phone || "sem telemóvel"}</p>
+                <p className="text-sm text-muted">{c.phone || t("sem telemóvel")}</p>
               </Link>
             ) : (
               <button onClick={() => openRecord(v)} className="text-sm text-brand underline">
-                Associar proprietário
+                {t("Associar proprietário")}
               </button>
             )}
           </div>
         </div>
         <div className="flex flex-wrap gap-2 border-t border-line p-4">
           <Button onClick={() => openService(v.id)}>
-            <Wrench size={16} /> Registar revisão
+            <Wrench size={16} /> {t("Registar revisão")}
           </Button>
           <Button
             variant="whatsapp"
             href={waLink(c?.phone, needsReminder ? reminderText(v, st, data.workshop, c?.name) : shareText(v, data.workshop, c?.name))}
           >
-            <MessageCircle size={16} /> {needsReminder ? "Enviar lembrete" : "Enviar histórico"}
+            <MessageCircle size={16} /> {needsReminder ? t("Enviar lembrete") : t("Enviar histórico")}
           </Button>
           <Button variant="ghost" href={url}>
-            <ExternalLink size={16} /> Ver portal do cliente
+            <ExternalLink size={16} /> {t("Ver portal do cliente")}
           </Button>
           <Button variant="ghost" onClick={copy}>
-            {copied ? <Check size={16} /> : <Copy size={16} />} {copied ? "Copiado" : "Copiar link"}
+            {copied ? <Check size={16} /> : <Copy size={16} />} {copied ? t("Copiado") : t("Copiar link")}
           </Button>
           <Button variant="ghost" onClick={() => navigate(`/cartoes?v=${v.id}&imprimir=1`)}>
-            <Printer size={16} /> Imprimir etiqueta
+            <Printer size={16} /> {t("Imprimir etiqueta")}
           </Button>
           {c?.phone && (
             <Button variant="ghost" href={`tel:${c.phone.replace(/\s/g, "")}`}>
-              <Phone size={16} /> Ligar
+              <Phone size={16} /> {t("Ligar")}
             </Button>
           )}
           <div className="flex-1" />
           <Button variant="ghost" onClick={() => openRecord(v)}>
-            <Pencil size={16} /> Editar
+            <Pencil size={16} /> {t("Editar")}
           </Button>
           <Button variant="danger" onClick={del}>
             <Trash2 size={16} />
@@ -187,45 +188,46 @@ export default function VehicleDetail({ id }) {
       </section>
 
       <section className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 lg:grid-cols-4">
-        <Stat icon="gauge" label="Quilometragem atual" value={fmtKm(v.current_km)} sub="Toque para atualizar" onClick={() => setModal({ type: "km" })} />
-        <Stat icon="history" label="Última revisão" value={st.last ? fmtDate(st.last.date) : "—"} sub={st.last?.title} />
+        <Stat icon="gauge" label={t("Quilometragem atual")} value={fmtKm(v.current_km)} sub={t("Toque para atualizar")} onClick={() => setModal({ type: "km" })} />
+        <Stat icon="history" label={t("Última revisão")} value={st.last ? fmtDate(st.last.date) : "—"} sub={t(st.last?.title)} />
         <Stat
           icon="calendar"
-          label="Próxima revisão"
+          label={t("Próxima revisão")}
           accent
           value={[st.nextKm != null && fmtKm(st.nextKm), st.nextDate && fmtDate(st.nextDate)].filter(Boolean).join(" · ") || "—"}
           sub={
             st.status !== "none"
               ? [
-                  st.kmLeft != null && (st.kmLeft >= 0 ? `faltam ${fmtKm(st.kmLeft)}` : `passou ${fmtKm(-st.kmLeft)}`),
-                  st.daysLeft != null && (st.daysLeft >= 0 ? `faltam ${st.daysLeft} dias` : `há ${-st.daysLeft} dias`),
+                  st.kmLeft != null && (st.kmLeft >= 0 ? t("faltam {km}", { km: fmtKm(st.kmLeft) }) : t("passou {km}", { km: fmtKm(-st.kmLeft) })),
+                  st.daysLeft != null &&
+                    (st.daysLeft >= 0 ? tn(st.daysLeft, "falta {n} dia", "faltam {n} dias") : tn(-st.daysLeft, "há {n} dia", "há {n} dias")),
                 ]
                   .filter(Boolean)
                   .join(" · ")
               : null
           }
         />
-        <Stat icon="oil" label="Último óleo" value={st.last?.oil || "—"} />
+        <Stat icon="oil" label={t("Último óleo")} value={st.last?.oil || "—"} />
         <Stat
           icon={st.last?.filters?.length ? filterIcon(filterNames(st.last.filters)[0]) : "oilFilter"}
-          label="Filtros"
+          label={t("Filtros")}
           value={st.last?.filters?.length ? filterList(st.last.filters) : "—"}
         />
-        <Stat icon="inspection" label="Serviços adicionais" value={st.last?.extras?.length ? `${st.last.extras.length} na última visita` : "—"} />
-        <Stat icon="service" label="Histórico" value={`${st.count} registo${st.count === 1 ? "" : "s"}`} onClick={() => document.getElementById("historico")?.scrollIntoView({ behavior: "smooth" })} />
-        <Stat icon="camera" label="Fotografias" value="Ver e tirar fotos" onClick={() => document.getElementById("fotos")?.scrollIntoView({ behavior: "smooth" })} />
+        <Stat icon="inspection" label={t("Serviços adicionais")} value={st.last?.extras?.length ? t("{n} na última visita", { n: st.last.extras.length }) : "—"} />
+        <Stat icon="service" label={t("Histórico")} value={tn(st.count, "{n} registo", "{n} registos")} onClick={() => document.getElementById("historico")?.scrollIntoView({ behavior: "smooth" })} />
+        <Stat icon="camera" label={t("Fotografias")} value={t("Ver e tirar fotos")} onClick={() => document.getElementById("fotos")?.scrollIntoView({ behavior: "smooth" })} />
       </section>
 
       <VehiclePhotos key={v.id} vehicle={v} />
 
       <section id="historico" className="scroll-mt-20">
         <h2 className="mb-3 text-sm font-bold tracking-wide text-muted uppercase">
-          Histórico de revisões · {st.count} registo{st.count === 1 ? "" : "s"}
+          {t("Histórico de revisões")} · {tn(st.count, "{n} registo", "{n} registos")}
         </h2>
         {st.count === 0 ? (
-          <Empty icon={Wrench} title="Sem serviços registados">
+          <Empty icon={Wrench} title={t("Sem serviços registados")}>
             <Button className="mt-3" onClick={() => openService(v.id)}>
-              Registar o primeiro serviço
+              {t("Registar o primeiro serviço")}
             </Button>
           </Empty>
         ) : (
@@ -233,7 +235,7 @@ export default function VehicleDetail({ id }) {
             services={st.services}
             onEdit={(s) => openService(v.id, s)}
             onDelete={async (s) => {
-              if (confirm(`Eliminar o serviço de ${fmtDate(s.date)}?`)) await remove("services", s.id);
+              if (confirm(t("Eliminar o serviço de {date}?", { date: fmtDate(s.date) }))) await remove("services", s.id);
             }}
           />
         )}

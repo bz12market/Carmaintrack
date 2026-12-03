@@ -2,22 +2,23 @@ import { useEffect, useState } from "react";
 import QRCode from "qrcode";
 import { Wrench } from "lucide-react";
 import { fmtDate, fmtKm, portalUrl, vehicleName } from "../lib/util.js";
+import { k, t } from "../lib/i18n.js";
 
 // Tamanhos de etiqueta mais comuns (largura × altura, como sai da impressora).
 // As térmicas de 4" (100 mm) usam rolos 100×50 / 100×60; as Brother QL usam
 // 62 mm; as portáteis (Niimbot) 50×30 ou 40×60. Mais altas do que largas são
 // desenhadas na vertical.
 export const LABEL_SIZES = [
-  { id: "100x60", name: "100 × 60 mm", w: 100, h: 60, hint: "Térmica 4\" (recomendado)" },
-  { id: "100x50", name: "100 × 50 mm", w: 100, h: 50, hint: "Térmica 4\"" },
-  { id: "85x55", name: "85 × 55 mm", w: 85, h: 55, hint: "Cartão de visita" },
-  { id: "62x29", name: "62 × 29 mm", w: 62, h: 29, hint: "Brother QL (62 mm)" },
-  { id: "50x30", name: "50 × 30 mm", w: 50, h: 30, hint: "Portátil (Niimbot e similares)" },
-  { id: "60x100", name: "60 × 100 mm", w: 60, h: 100, hint: "Térmica, rolo de 60 mm (recomendado)" },
-  { id: "62x100", name: "62 × 100 mm", w: 62, h: 100, hint: "Brother QL (62 mm)" },
-  { id: "55x85", name: "55 × 85 mm", w: 55, h: 85, hint: "Cartão de visita na vertical" },
-  { id: "50x80", name: "50 × 80 mm", w: 50, h: 80, hint: "Térmica, rolo de 50 mm" },
-  { id: "40x60", name: "40 × 60 mm", w: 40, h: 60, hint: "Portátil (Niimbot e similares)" },
+  { id: "100x60", name: "100 × 60 mm", w: 100, h: 60, hint: k("Térmica 4\" (recomendado)") },
+  { id: "100x50", name: "100 × 50 mm", w: 100, h: 50, hint: k("Térmica 4\"") },
+  { id: "85x55", name: "85 × 55 mm", w: 85, h: 55, hint: k("Cartão de visita") },
+  { id: "62x29", name: "62 × 29 mm", w: 62, h: 29, hint: k("Brother QL (62 mm)") },
+  { id: "50x30", name: "50 × 30 mm", w: 50, h: 30, hint: k("Portátil (Niimbot e similares)") },
+  { id: "60x100", name: "60 × 100 mm", w: 60, h: 100, hint: k("Térmica, rolo de 60 mm (recomendado)") },
+  { id: "62x100", name: "62 × 100 mm", w: 62, h: 100, hint: k("Brother QL (62 mm)") },
+  { id: "55x85", name: "55 × 85 mm", w: 55, h: 85, hint: k("Cartão de visita na vertical") },
+  { id: "50x80", name: "50 × 80 mm", w: 50, h: 80, hint: k("Térmica, rolo de 50 mm") },
+  { id: "40x60", name: "40 × 60 mm", w: 40, h: 60, hint: k("Portátil (Niimbot e similares)") },
 ];
 
 export const isVertical = (size) => size.h > size.w;
@@ -31,10 +32,10 @@ export const CUSTOM_LIMITS = { minShort: 25, minLong: 35, maxW: 210, maxH: 300 }
 /** Mensagem de erro para um tamanho personalizado inválido (ou "" se for válido). */
 export function customSizeError(w, h) {
   const { minShort, minLong, maxW, maxH } = CUSTOM_LIMITS;
-  if (!(w > 0 && h > 0)) return "Indique a largura e a altura em milímetros.";
-  if (w > maxW || h > maxH) return `O máximo é ${maxW} mm de largura e ${maxH} mm de altura.`;
+  if (!(w > 0 && h > 0)) return t("Indique a largura e a altura em milímetros.");
+  if (w > maxW || h > maxH) return t("O máximo é {w} mm de largura e {h} mm de altura.", { w: maxW, h: maxH });
   if (Math.min(w, h) < minShort || Math.max(w, h) < minLong)
-    return `A etiqueta tem de ter pelo menos ${minShort} × ${minLong} mm para caberem a matrícula, os km, a data e o QR.`;
+    return t("A etiqueta tem de ter pelo menos {w} × {h} mm para caberem a matrícula, os km, a data e o QR.", { w: minShort, h: minLong });
   return "";
 }
 
@@ -48,7 +49,7 @@ export function customSizes(workshop) {
       name: `${s.w} × ${s.h} mm`,
       w: s.w,
       h: s.h,
-      hint: s.name || `Personalizado (${isVertical(s) ? "vertical" : "horizontal"})`,
+      hint: s.name || (isVertical(s) ? k("Personalizado (vertical)") : k("Personalizado (horizontal)")),
       custom: true,
     }));
 }
@@ -82,14 +83,14 @@ function NextService({ status, size, compact, align = "left", sub, prefix = true
     <div className="leading-tight" style={{ textAlign: align }}>
       {!compact && (
         <p className="font-semibold uppercase" style={{ fontSize: mm(size * 0.72), color: sub, letterSpacing: "0.04em" }}>
-          Próxima revisão
+          {t("Próxima revisão")}
         </p>
       )}
       <p
         className="flex flex-wrap font-extrabold"
         style={{ fontSize: mm(size), columnGap: mm(size * 0.5), justifyContent: align === "center" ? "center" : "flex-start" }}
       >
-        <span className="whitespace-nowrap">{compact && prefix ? `Próx.: ${km}` : km}</span>
+        <span className="whitespace-nowrap">{compact && prefix ? t("Próx.: {km}", { km }) : km}</span>
         <span className="whitespace-nowrap">{date}</span>
       </p>
     </div>
@@ -189,7 +190,7 @@ function VerticalLabel({ vehicle, workshop, status, size, mode = "color", qrUrl 
             </p>
             {!compact && (
               <p className="truncate" style={{ fontSize: mm(2 * u), color: sub }}>
-                {workshop.tagline || "Histórico digital de revisões"}
+                {workshop.tagline || t("Histórico digital de revisões")}
               </p>
             )}
           </div>
@@ -228,7 +229,7 @@ function VerticalLabel({ vehicle, workshop, status, size, mode = "color", qrUrl 
               color: "#fff",
             }}
           >
-            Leia · veja o histórico
+            {t("Leia · veja o histórico")}
           </span>
         )}
 
@@ -278,7 +279,7 @@ function HorizontalLabel({ vehicle, workshop, status, size, mode = "color", qrUr
             </p>
             {!compact && (
               <p className="truncate" style={{ fontSize: mm(2 * u), color: sub }}>
-                {workshop.tagline || "Histórico digital de revisões"}
+                {workshop.tagline || t("Histórico digital de revisões")}
               </p>
             )}
           </div>
@@ -308,7 +309,7 @@ function HorizontalLabel({ vehicle, workshop, status, size, mode = "color", qrUr
               color: "#fff",
             }}
           >
-            Leia · veja o histórico
+            {t("Leia · veja o histórico")}
           </span>
         )}
 
@@ -330,7 +331,7 @@ function HorizontalLabel({ vehicle, workshop, status, size, mode = "color", qrUr
           {qr && <img src={qr} alt="QR" style={{ width: mm(qrImg), height: mm(qrImg), imageRendering: "pixelated" }} />}
           {!compact && (
             <p className="font-bold text-black" style={{ fontSize: mm(1.8 * u), marginTop: mm(0.6 * u), letterSpacing: "0.2em" }}>
-              SCAN
+              {t("SCAN")}
             </p>
           )}
         </div>

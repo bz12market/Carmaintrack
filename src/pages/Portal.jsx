@@ -16,6 +16,8 @@ import { Plate, VehiclePhoto } from "../components/ui.jsx";
 import { Logo } from "../components/Layout.jsx";
 import History from "../components/History.jsx";
 import PartIcon from "../components/PartIcons.jsx";
+import { t, tn } from "../lib/i18n.js";
+import LanguageSelect from "../components/LanguageSelect.jsx";
 
 function Tile({ icon, label, value }) {
   return (
@@ -54,9 +56,9 @@ export default function Portal({ token }) {
   if (!state.data)
     return (
       <div className="flex min-h-dvh flex-col items-center justify-center p-6 text-center">
-        <p className="text-lg font-bold text-ink">Histórico não encontrado</p>
+        <p className="text-lg font-bold text-ink">{t("Histórico não encontrado")}</p>
         <p className="mt-1 text-sm text-muted">
-          {state.error ? "Não foi possível carregar o histórico. Tente novamente." : "O link pode estar incorreto ou ter sido desativado."}
+          {state.error ? t("Não foi possível carregar o histórico. Tente novamente.") : t("O link pode estar incorreto ou ter sido desativado.")}
         </p>
       </div>
     );
@@ -68,16 +70,17 @@ export default function Portal({ token }) {
   const contact = w.whatsapp || w.phone;
   const name = vehicleName(vehicle);
 
-  const bookingText = `Olá! Gostaria de marcar a revisão do ${name} (${vehicle.plate}).`;
+  const bookingText = t("Olá! Gostaria de marcar a revisão do {vehicle} ({plate}).", { vehicle: name, plate: vehicle.plate });
 
-  const nextLine = [
-    st.nextKm != null &&
-      `Aos ${fmtKm(st.nextKm)}${st.kmLeft != null ? ` (${st.kmLeft >= 0 ? `~${fmtKm(st.kmLeft)} restantes` : `passou ${fmtKm(-st.kmLeft)}`})` : ""}`,
-  ].filter(Boolean)[0];
+  const kmNote =
+    st.kmLeft == null
+      ? ""
+      : ` (${st.kmLeft >= 0 ? t("~{km} restantes", { km: fmtKm(st.kmLeft) }) : t("passou {km}", { km: fmtKm(-st.kmLeft) })})`;
+  const nextLine = st.nextKm != null ? `${t("Aos {km}", { km: fmtKm(st.nextKm) })}${kmNote}` : null;
   const dateLine = st.nextDate
     ? st.daysLeft >= 0
-      ? `Data prevista: ${fmtDate(st.nextDate)} (faltam ${st.daysLeft} dias)`
-      : `Venceu a ${fmtDate(st.nextDate)}`
+      ? tn(st.daysLeft, "Data prevista: {date} (falta {n} dia)", "Data prevista: {date} (faltam {n} dias)", { date: fmtDate(st.nextDate) })
+      : t("Venceu a {date}", { date: fmtDate(st.nextDate) })
     : null;
 
   const StatusIcon = st.status === "ok" ? CheckCircle2 : st.status === "soon" ? Clock : AlertTriangle;
@@ -88,8 +91,9 @@ export default function Portal({ token }) {
         <Logo workshop={w} size={40} />
         <div className="min-w-0">
           <p className="truncate font-bold text-ink">{w.name}</p>
-          <p className="truncate text-xs text-muted">{w.tagline || "Histórico de revisões"}</p>
+          <p className="truncate text-xs text-muted">{w.tagline || t("Histórico de revisões")}</p>
         </div>
+        <LanguageSelect compact className="ml-auto" />
       </header>
 
       <section className="relative">
@@ -103,40 +107,40 @@ export default function Portal({ token }) {
 
       <div className="space-y-3 px-4">
         <section className="card divide-y divide-line px-4">
-          {owner_name && <p className="py-3 text-ink-2">Proprietário: {owner_name}</p>}
+          {owner_name && <p className="py-3 text-ink-2">{t("Proprietário: {name}", { name: owner_name })}</p>}
           <div className="flex items-center justify-between py-3">
             <span className="flex items-center gap-2 text-sm text-muted">
-              <PartIcon name="gauge" size={30} /> Quilometragem atual
+              <PartIcon name="gauge" size={30} /> {t("Quilometragem atual")}
             </span>
             <span className="text-xl font-bold text-ink">{fmtKm(vehicle.current_km).replace(" km", "")}</span>
           </div>
           <div className="flex items-center justify-between py-3">
             <span className="flex items-center gap-2 text-sm text-muted">
-              <PartIcon name="service" size={30} /> Revisões
+              <PartIcon name="service" size={30} /> {t("Revisões")}
             </span>
             <span className="text-xl font-bold text-brand">{st.count}</span>
           </div>
           <div className="flex items-center justify-between py-3">
-            <span className="text-sm text-muted">Estado</span>
+            <span className="text-sm text-muted">{t("Estado")}</span>
             <span className="flex items-center gap-1.5 text-xl font-bold" style={{ color: STATUS[st.status].color }}>
               <StatusIcon size={20} /> {STATUS[st.status].label}
             </span>
           </div>
         </section>
 
-        {st.last && <Tile icon="history" label="Última revisão" value={`${fmtDate(st.last.date)} · ${fmtKm(st.last.km)}`} />}
-        {st.last?.oil && <Tile icon="oil" label="Óleo utilizado" value={st.last.oil} />}
+        {st.last && <Tile icon="history" label={t("Última revisão")} value={`${fmtDate(st.last.date)} · ${fmtKm(st.last.km)}`} />}
+        {st.last?.oil && <Tile icon="oil" label={t("Óleo utilizado")} value={st.last.oil} />}
         {st.last?.filters?.length > 0 && (
-          <Tile icon={filterIcon(filterNames(st.last.filters)[0])} label="Filtros" value={filterList(st.last.filters)} />
+          <Tile icon={filterIcon(filterNames(st.last.filters)[0])} label={t("Filtros")} value={filterList(st.last.filters)} />
         )}
         {(st.nextKm != null || st.nextDate) && (
           <Tile
             icon="calendar"
-            label="Próxima revisão"
+            label={t("Próxima revisão")}
             value={[st.nextKm != null && fmtKm(st.nextKm), st.nextDate && fmtDate(st.nextDate)].filter(Boolean).join(" · ")}
           />
         )}
-        <Tile icon="service" label="Histórico" value={`${st.count} registo${st.count === 1 ? "" : "s"}`} />
+        <Tile icon="service" label={t("Histórico")} value={tn(st.count, "{n} registo", "{n} registos")} />
 
         {(st.status === "overdue" || st.status === "soon") && (
           <section
@@ -150,12 +154,12 @@ export default function Portal({ token }) {
               <AlertTriangle size={28} className="shrink-0" style={{ color: STATUS[st.status].color }} />
               <div>
                 <p className="text-lg font-bold text-ink">
-                  {st.status === "overdue" ? "A sua revisão está atrasada" : "A sua revisão está a chegar"}
+                  {st.status === "overdue" ? t("A sua revisão está atrasada") : t("A sua revisão está a chegar")}
                 </p>
                 <p className="mt-1 text-sm text-ink-2">
                   {st.status === "overdue"
-                    ? "Recomendamos marcar a revisão o quanto antes para ajudar a proteger o motor."
-                    : "Marque já a próxima visita e evite esquecimentos."}
+                    ? t("Recomendamos marcar a revisão o quanto antes para ajudar a proteger o motor.")
+                    : t("Marque já a próxima visita e evite esquecimentos.")}
                 </p>
                 {contact && (
                   <a
@@ -164,7 +168,7 @@ export default function Portal({ token }) {
                     rel="noreferrer"
                     className="mt-3 inline-flex items-center gap-2 rounded-xl bg-[#25d366] px-4 py-2.5 text-sm font-semibold text-white"
                   >
-                    <MessageCircle size={18} /> Pedir marcação
+                    <MessageCircle size={18} /> {t("Pedir marcação")}
                   </a>
                 )}
               </div>
@@ -176,7 +180,7 @@ export default function Portal({ token }) {
           <section className="flex gap-3 rounded-2xl border border-brand/30 bg-brand/10 p-4">
             <Zap size={22} className="shrink-0 text-brand" />
             <div>
-              <p className="text-sm text-muted">Próxima revisão recomendada</p>
+              <p className="text-sm text-muted">{t("Próxima revisão recomendada")}</p>
               {nextLine && <p className="font-bold text-brand">{nextLine}</p>}
               {dateLine && <p className="text-sm text-ink-2">{dateLine}</p>}
             </div>
@@ -185,7 +189,7 @@ export default function Portal({ token }) {
 
         {services.length > 0 && (
           <section className="pt-4">
-            <h2 className="mb-3 text-xs font-bold tracking-widest text-subtle uppercase">Histórico de revisões</h2>
+            <h2 className="mb-3 text-xs font-bold tracking-widest text-subtle uppercase">{t("Histórico de revisões")}</h2>
             <History services={st.services} />
           </section>
         )}
@@ -204,19 +208,19 @@ export default function Portal({ token }) {
       {contact && (
         <div className="fixed inset-x-0 bottom-0 z-10 mx-auto flex max-w-lg gap-3 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
           <a
-            href={waLink(w.whatsapp || w.phone, `Olá! Sou cliente com o ${vehicle.plate}.`)}
+            href={waLink(w.whatsapp || w.phone, t("Olá! Sou cliente com o {plate}.", { plate: vehicle.plate }))}
             target="_blank"
             rel="noreferrer"
             className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-[#25d366] py-4 font-semibold text-white shadow-xl"
           >
-            <MessageCircle size={20} /> Enviar mensagem
+            <MessageCircle size={20} /> {t("Enviar mensagem")}
           </a>
           {w.phone && (
             <a
               href={`tel:${w.phone.replace(/\s/g, "")}`}
               className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-brand py-4 font-semibold text-on-brand shadow-xl"
             >
-              <Phone size={20} /> Ligar
+              <Phone size={20} /> {t("Ligar")}
             </a>
           )}
         </div>
