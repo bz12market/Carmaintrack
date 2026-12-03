@@ -237,6 +237,25 @@ create index if not exists reminder_log_workshop_idx on reminder_log (workshop_i
 -- Um lembrete de cada tipo por revisão.
 create unique index if not exists reminder_log_once on reminder_log (vehicle_id, service_id, kind) where status = 'sent';
 
+-- Mensagens das oficinas para a equipa do Carmaintrack -----------------------
+-- Sugestões, problemas, reclamações... (página "Ajuda e contacto", api/feedback.js).
+-- Escritas só pelo servidor, que também as envia por email (FEEDBACK_EMAIL).
+-- Quem as escreveu pode lê-las (histórico na mesma página). Para acompanhar,
+-- muda o estado no Table Editor: nova -> lida -> respondida -> resolvida.
+create table if not exists feedback (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid references auth.users on delete set null,
+  workshop_id uuid references workshops on delete set null,
+  email text not null default '',
+  kind text not null check (kind in ('sugestao', 'problema', 'reclamacao', 'elogio', 'outro')),
+  message text not null check (char_length(message) between 1 and 5000),
+  status text not null default 'nova' check (status in ('nova', 'lida', 'respondida', 'resolvida')),
+  context jsonb, -- língua, página, plano, browser
+  created_at timestamptz not null default now()
+);
+create index if not exists feedback_created_idx on feedback (created_at desc);
+create index if not exists feedback_user_idx on feedback (user_id, created_at desc);
+
 -- Identificação pela matrícula (api/plate-lookup.js) ------------------------
 -- Cache partilhada das consultas ao serviço de matrículas; só o servidor
 -- (service role) lê e escreve, por isso tem RLS sem políticas.
@@ -256,6 +275,7 @@ alter table subscriptions enable row level security;
 alter table vehicle_photos enable row level security;
 alter table workshop_members enable row level security;
 alter table reminder_log enable row level security;
+alter table feedback enable row level security;
 
 -- Sem subscrição ativa, a conta deixa de ler e escrever os dados da oficina.
 
@@ -289,6 +309,11 @@ create policy reminder_log_team_read on reminder_log for select
 drop policy if exists reminder_log_team_insert on reminder_log;
 create policy reminder_log_team_insert on reminder_log for insert
   with check (workshop_id = my_workshop_id() and has_active_subscription() and channel = 'whatsapp' and status = 'sent');
+
+-- Cada pessoa lê as mensagens que enviou (só o servidor as escreve).
+drop policy if exists feedback_read_own on feedback;
+create policy feedback_read_own on feedback for select
+  using (user_id = auth.uid());
 
 drop policy if exists clients_owner on clients;
 create policy clients_owner on clients for all
