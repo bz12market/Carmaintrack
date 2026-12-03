@@ -1,12 +1,14 @@
 import { useState } from "react";
-import { Search, Users, UserPlus, Phone, Mail, Car } from "lucide-react";
+import { Search, Users, UserPlus, Phone, Mail, Car, Upload } from "lucide-react";
 import { useStore } from "../lib/store.js";
 import { Link, Empty, Button } from "../components/ui.jsx";
+import { ImportWizard } from "../components/DataTools.jsx";
 import { k, t, tn } from "../lib/i18n.js";
 
 export default function Clients() {
   const { data, openClient } = useStore();
   const [q, setQ] = useState("");
+  const [importing, setImporting] = useState(false);
 
   const vehiclesOf = (c) => data.vehicles.filter((v) => v.client_id === c.id);
   const needle = q.trim().toLowerCase().replace(/-/g, "");
@@ -32,16 +34,23 @@ export default function Clients() {
             onChange={(e) => setQ(e.target.value)}
           />
         </div>
+        <Button variant="ghost" onClick={() => setImporting(true)}>
+          <Upload size={16} /> {t("Importar")}
+        </Button>
         <Button onClick={() => openClient()}>
           <UserPlus size={16} /> {t("Novo cliente")}
         </Button>
       </div>
+      {importing && <ImportWizard onClose={() => setImporting(false)} />}
 
       {data.clients.length === 0 ? (
         <Empty icon={Users} title={t("Ainda não há clientes")}>
-          <Button className="mt-3" onClick={() => openClient()}>
-            {t("Novo cliente")}
-          </Button>
+          <div className="mt-3 flex flex-wrap justify-center gap-2">
+            <Button onClick={() => openClient()}>{t("Novo cliente")}</Button>
+            <Button variant="ghost" onClick={() => setImporting(true)}>
+              <Upload size={16} /> {t("Importar de Excel ou CSV")}
+            </Button>
+          </div>
         </Empty>
       ) : list.length === 0 ? (
         <Empty icon={Search} title={t("Nenhum resultado")} />

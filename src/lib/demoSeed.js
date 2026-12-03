@@ -57,6 +57,9 @@ export function demoSeed() {
       default_interval_months: 12,
       warn_km: 3000,
       warn_days: 30,
+      auto_reminders: false,
+      reminder_lang: "pt-PT",
+      weekly_digest: true,
     },
     clients: [
       c("c1", "Inês Martins", "912000001"),
@@ -105,5 +108,6 @@ export function demoSeed() {
         ],
       }),
     ],
+    reminders: [], // lembretes enviados (reminder_log)
   };
 }

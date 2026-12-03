@@ -150,6 +150,13 @@ function AdminApp({ path, url }) {
     });
   }, [demoGuard]);
 
+  // Lembrete enviado à mão (WhatsApp): fica registado para toda a equipa.
+  const logReminder = useCallback(async (vehicle, st) => {
+    if (db.isDemo) return; // a demo não guarda nada
+    const row = await db.logReminder(vehicle, st);
+    if (row) setData((d) => ({ ...d, reminders: [...(d.reminders || []), row] }));
+  }, []);
+
   // Estado de cada veículo, calculado uma vez por alteração dos dados.
   const statuses = useMemo(() => {
     if (!data) return {};
@@ -165,17 +172,18 @@ function AdminApp({ path, url }) {
       remove,
       demoGuard,
       refresh,
+      logReminder,
       clientOf: (v) => data?.clients.find((c) => c.id === v?.client_id),
       openRecord: (vehicle, clientId) => setModal({ type: "record", vehicle, clientId }),
       openClient: (client) => setModal({ type: "client", client }),
       openService: (vehicleId, service) => setModal({ type: "service", vehicleId, service }),
     }),
-    [data, statuses, subscription, save, remove, demoGuard, refresh]
+    [data, statuses, subscription, save, remove, demoGuard, refresh, logReminder]
   );
 
   if (session === undefined) return <Spinner />;
   if (!session) return <Login />;
-  if (recovery) return <SetPassword welcome={recovery === "invite"} onDone={() => setRecovery(null)} />;
+  if (recovery) return <SetPassword welcome={recovery === "invite"} team={session?.user?.user_metadata?.team_workshop} onDone={() => setRecovery(null)} />;
   if (error)
     return (
       <div className="mx-auto max-w-md p-6 pt-24 text-center">

@@ -1,5 +1,8 @@
 import { getPortalPrefix } from "./router.js";
 import { formatDate, formatNumber, k, t } from "./i18n.js";
+import { waNumber } from "./status.js";
+
+export { daysUntil, sortServices, todayISO, vehicleStatus, waNumber } from "./status.js";
 
 export const FILTERS = [k("Filtro de óleo"), k("Filtro de ar"), k("Filtro de combustível"), k("Filtro de habitáculo"), k("Filtro de transmissão")];
 
@@ -86,8 +89,6 @@ export const filterNames = (filters) => [...new Set((filters || []).map((f) => O
 export const filterList = (filters) => filterNames(filters).map(filterShort).join(", ");
 export const SERVICE_TITLES = [k("Mudança de óleo"), k("Revisão"), k("Reparação"), k("Inspeção pré-IPO"), k("Outro")];
 
-export const todayISO = () => new Date().toISOString().slice(0, 10);
-
 export const fmtKm = (n) => (n == null || n === "" || Number.isNaN(Number(n)) ? "—" : `${formatNumber(Number(n))} km`);
 
 /** Data no formato da língua escolhida (ver i18n.js). */
@@ -99,47 +100,7 @@ export function addMonths(iso, months) {
   return d.toISOString().slice(0, 10);
 }
 
-/** Dias de hoje até `iso` (negativo se já passou). */
-export function daysUntil(iso) {
-  if (!iso) return null;
-  const a = new Date(`${todayISO()}T12:00:00`);
-  const b = new Date(`${iso.slice(0, 10)}T12:00:00`);
-  return Math.round((b - a) / 86400000);
-}
-
 export const vehicleName = (v) => [v.make, v.model, v.year].filter(Boolean).join(" ");
-
-export function sortServices(services) {
-  return [...services].sort(
-    (a, b) =>
-      (b.date || "").localeCompare(a.date || "") ||
-      (b.km ?? 0) - (a.km ?? 0) ||
-      (b.created_at || "").localeCompare(a.created_at || "")
-  );
-}
-
-/**
- * Estado da próxima revisão de um veículo, com base no último serviço.
- * Vence pelo que chegar primeiro: quilómetros ou data.
- */
-export function vehicleStatus(vehicle, services, workshop) {
-  const own = sortServices(services.filter((s) => s.vehicle_id === vehicle.id));
-  const last = own[0];
-  const nextKm = last?.next_km ?? null;
-  const nextDate = last?.next_date ?? null;
-  const kmLeft = nextKm != null ? nextKm - (vehicle.current_km || 0) : null;
-  const daysLeft = daysUntil(nextDate);
-
-  let status = "none";
-  if (nextKm != null || nextDate) {
-    const warnKm = workshop?.warn_km ?? 3000;
-    const warnDays = workshop?.warn_days ?? 30;
-    if ((kmLeft != null && kmLeft <= 0) || (daysLeft != null && daysLeft < 0)) status = "overdue";
-    else if ((kmLeft != null && kmLeft <= warnKm) || (daysLeft != null && daysLeft <= warnDays)) status = "soon";
-    else status = "ok";
-  }
-  return { status, last, count: own.length, services: own, nextKm, nextDate, kmLeft, daysLeft };
-}
 
 // "label" é lido na altura, para vir na língua escolhida.
 export const STATUS = {
@@ -148,15 +109,6 @@ export const STATUS = {
   overdue: { get label() { return t("Atrasado"); }, color: "var(--c-danger)", rgb: "var(--c-danger-rgb)" },
   none: { get label() { return t("Sem revisão"); }, color: "var(--c-subtle)", rgb: "var(--c-subtle-rgb)" },
 };
-
-/** Converte um número português/internacional para o formato do wa.me. */
-export function waNumber(phone) {
-  let d = String(phone || "").replace(/\D/g, "");
-  if (!d) return "";
-  if (d.startsWith("00")) d = d.slice(2);
-  if (d.length === 9 && /^[29]/.test(d)) d = `351${d}`;
-  return d;
-}
 
 export function waLink(phone, text) {
   const n = waNumber(phone);

@@ -1,7 +1,9 @@
 <!-- Modelo de email do Supabase (Authentication > Emails > Templates).
      {{ .ConfirmationURL }} é substituído pelo Supabase pelo link pessoal.
      A língua vem da conta ({{ .Data.lang }} = user_metadata.lang, guardada pela
-     app): pt-BR, es, en, fr ou de; qualquer outro valor usa português (Portugal). -->
+     app): pt-BR, es, en, fr ou de; qualquer outro valor usa português (Portugal).
+     {{ .Data.team_workshop }} existe quando o convite é para a equipa de uma
+     oficina (api/team.js): muda o texto de boas-vindas. -->
 <!doctype html>
 <html>
   <body style="margin:0;padding:0;background:#eef3f2;font-family:Arial,Helvetica,sans-serif;color:#10282f;">
@@ -16,67 +18,67 @@
               <td style="padding:28px;">
                 {{ if eq .Data.lang "pt-BR" }}
                 <h1 style="margin:0 0 12px;font-size:22px;">Boas-vindas ao Carmaintrack</h1>
-                <p style="margin:0 0 20px;font-size:15px;line-height:1.5;color:#3d5257;">Sua assinatura está ativa. Para entrar no painel da sua oficina, defina sua senha no botão abaixo. Seu usuário é o e-mail em que você está recebendo esta mensagem.</p>
+                {{ if .Data.team_workshop }}<p style="margin:0 0 20px;font-size:15px;line-height:1.5;color:#3d5257;">Você foi convidado para a equipe da oficina <b>{{ .Data.team_workshop }}</b> no Carmaintrack. Para entrar, defina sua senha no botão abaixo. Seu usuário é o e-mail em que você está recebendo esta mensagem.</p>{{ else }}<p style="margin:0 0 20px;font-size:15px;line-height:1.5;color:#3d5257;">Sua assinatura está ativa. Para entrar no painel da sua oficina, defina sua senha no botão abaixo. Seu usuário é o e-mail em que você está recebendo esta mensagem.</p>{{ end }}
                 <p style="margin:0 0 24px;">
                   <a href="{{ .ConfirmationURL }}"
                      style="display:inline-block;background:#0f766e;color:#ffffff;text-decoration:none;font-weight:bold;font-size:15px;padding:12px 22px;border-radius:10px;">Definir senha e entrar</a>
                 </p>
-                <p style="margin:0 0 8px;font-size:13px;line-height:1.5;color:#5b6f73;">Depois disso, entre sempre em {{ .SiteURL }}/entrar com este e-mail e a senha que escolher. Se você não fez esta assinatura, ignore este e-mail.</p>
+                <p style="margin:0 0 8px;font-size:13px;line-height:1.5;color:#5b6f73;">Depois disso, entre sempre em {{ .SiteURL }}/entrar com este e-mail e a senha que escolher.{{ if .Data.team_workshop }} Se você não esperava este convite, ignore este e-mail.{{ else }} Se você não fez esta assinatura, ignore este e-mail.{{ end }}</p>
                 <p style="margin:0;font-size:12px;line-height:1.5;color:#7b8c8f;word-break:break-all;">
                   Se o botão não funcionar, copie este link no navegador:<br />{{ .ConfirmationURL }}
                 </p>
                 {{ else if eq .Data.lang "es" }}
                 <h1 style="margin:0 0 12px;font-size:22px;">Bienvenido a Carmaintrack</h1>
-                <p style="margin:0 0 20px;font-size:15px;line-height:1.5;color:#3d5257;">Su suscripción está activa. Para entrar en el panel de su taller, defina su contraseña con el botón de abajo. Su usuario es el correo electrónico en el que recibe este mensaje.</p>
+                {{ if .Data.team_workshop }}<p style="margin:0 0 20px;font-size:15px;line-height:1.5;color:#3d5257;">Le han invitado al equipo del taller <b>{{ .Data.team_workshop }}</b> en Carmaintrack. Para entrar, defina su contraseña con el botón de abajo. Su usuario es el correo electrónico en el que recibe este mensaje.</p>{{ else }}<p style="margin:0 0 20px;font-size:15px;line-height:1.5;color:#3d5257;">Su suscripción está activa. Para entrar en el panel de su taller, defina su contraseña con el botón de abajo. Su usuario es el correo electrónico en el que recibe este mensaje.</p>{{ end }}
                 <p style="margin:0 0 24px;">
                   <a href="{{ .ConfirmationURL }}"
                      style="display:inline-block;background:#0f766e;color:#ffffff;text-decoration:none;font-weight:bold;font-size:15px;padding:12px 22px;border-radius:10px;">Definir contraseña y entrar</a>
                 </p>
-                <p style="margin:0 0 8px;font-size:13px;line-height:1.5;color:#5b6f73;">Después, entre siempre en {{ .SiteURL }}/entrar con este correo y la contraseña que elija. Si no ha hecho esta suscripción, ignore este correo.</p>
+                <p style="margin:0 0 8px;font-size:13px;line-height:1.5;color:#5b6f73;">Después, entre siempre en {{ .SiteURL }}/entrar con este correo y la contraseña que elija.{{ if .Data.team_workshop }} Si no esperaba esta invitación, ignore este correo.{{ else }} Si no ha hecho esta suscripción, ignore este correo.{{ end }}</p>
                 <p style="margin:0;font-size:12px;line-height:1.5;color:#7b8c8f;word-break:break-all;">
                   Si el botón no funciona, copie este enlace en el navegador:<br />{{ .ConfirmationURL }}
                 </p>
                 {{ else if eq .Data.lang "en" }}
                 <h1 style="margin:0 0 12px;font-size:22px;">Welcome to Carmaintrack</h1>
-                <p style="margin:0 0 20px;font-size:15px;line-height:1.5;color:#3d5257;">Your subscription is active. To sign in to your workshop's dashboard, set your password with the button below. Your username is the email address this message was sent to.</p>
+                {{ if .Data.team_workshop }}<p style="margin:0 0 20px;font-size:15px;line-height:1.5;color:#3d5257;">You've been invited to join the <b>{{ .Data.team_workshop }}</b> workshop team on Carmaintrack. To sign in, set your password with the button below. Your username is the email address this message was sent to.</p>{{ else }}<p style="margin:0 0 20px;font-size:15px;line-height:1.5;color:#3d5257;">Your subscription is active. To sign in to your workshop's dashboard, set your password with the button below. Your username is the email address this message was sent to.</p>{{ end }}
                 <p style="margin:0 0 24px;">
                   <a href="{{ .ConfirmationURL }}"
                      style="display:inline-block;background:#0f766e;color:#ffffff;text-decoration:none;font-weight:bold;font-size:15px;padding:12px 22px;border-radius:10px;">Set password and sign in</a>
                 </p>
-                <p style="margin:0 0 8px;font-size:13px;line-height:1.5;color:#5b6f73;">After that, always sign in at {{ .SiteURL }}/entrar with this email and the password you choose. If you didn't take out this subscription, please ignore this email.</p>
+                <p style="margin:0 0 8px;font-size:13px;line-height:1.5;color:#5b6f73;">After that, always sign in at {{ .SiteURL }}/entrar with this email and the password you choose.{{ if .Data.team_workshop }} If you weren't expecting this invitation, please ignore this email.{{ else }} If you didn't take out this subscription, please ignore this email.{{ end }}</p>
                 <p style="margin:0;font-size:12px;line-height:1.5;color:#7b8c8f;word-break:break-all;">
                   If the button doesn't work, copy this link into your browser:<br />{{ .ConfirmationURL }}
                 </p>
                 {{ else if eq .Data.lang "fr" }}
                 <h1 style="margin:0 0 12px;font-size:22px;">Bienvenue sur Carmaintrack</h1>
-                <p style="margin:0 0 20px;font-size:15px;line-height:1.5;color:#3d5257;">Votre abonnement est actif. Pour accéder au tableau de bord de votre garage, définissez votre mot de passe avec le bouton ci-dessous. Votre identifiant est l'adresse e-mail à laquelle vous recevez ce message.</p>
+                {{ if .Data.team_workshop }}<p style="margin:0 0 20px;font-size:15px;line-height:1.5;color:#3d5257;">Vous avez été invité à rejoindre l'équipe du garage <b>{{ .Data.team_workshop }}</b> sur Carmaintrack. Pour vous connecter, définissez votre mot de passe avec le bouton ci-dessous. Votre identifiant est l'adresse e-mail à laquelle vous recevez ce message.</p>{{ else }}<p style="margin:0 0 20px;font-size:15px;line-height:1.5;color:#3d5257;">Votre abonnement est actif. Pour accéder au tableau de bord de votre garage, définissez votre mot de passe avec le bouton ci-dessous. Votre identifiant est l'adresse e-mail à laquelle vous recevez ce message.</p>{{ end }}
                 <p style="margin:0 0 24px;">
                   <a href="{{ .ConfirmationURL }}"
                      style="display:inline-block;background:#0f766e;color:#ffffff;text-decoration:none;font-weight:bold;font-size:15px;padding:12px 22px;border-radius:10px;">Définir le mot de passe et se connecter</a>
                 </p>
-                <p style="margin:0 0 8px;font-size:13px;line-height:1.5;color:#5b6f73;">Ensuite, connectez-vous toujours sur {{ .SiteURL }}/entrar avec cet e-mail et le mot de passe choisi. Si vous n'avez pas souscrit cet abonnement, ignorez cet e-mail.</p>
+                <p style="margin:0 0 8px;font-size:13px;line-height:1.5;color:#5b6f73;">Ensuite, connectez-vous toujours sur {{ .SiteURL }}/entrar avec cet e-mail et le mot de passe choisi.{{ if .Data.team_workshop }} Si vous n'attendiez pas cette invitation, ignorez cet e-mail.{{ else }} Si vous n'avez pas souscrit cet abonnement, ignorez cet e-mail.{{ end }}</p>
                 <p style="margin:0;font-size:12px;line-height:1.5;color:#7b8c8f;word-break:break-all;">
                   Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur :<br />{{ .ConfirmationURL }}
                 </p>
                 {{ else if eq .Data.lang "de" }}
                 <h1 style="margin:0 0 12px;font-size:22px;">Willkommen bei Carmaintrack</h1>
-                <p style="margin:0 0 20px;font-size:15px;line-height:1.5;color:#3d5257;">Ihr Abonnement ist aktiv. Um sich im Dashboard Ihrer Werkstatt anzumelden, legen Sie über die Schaltfläche unten Ihr Passwort fest. Ihr Benutzername ist die E-Mail-Adresse, an die diese Nachricht gesendet wurde.</p>
+                {{ if .Data.team_workshop }}<p style="margin:0 0 20px;font-size:15px;line-height:1.5;color:#3d5257;">Sie wurden in das Team der Werkstatt <b>{{ .Data.team_workshop }}</b> bei Carmaintrack eingeladen. Um sich anzumelden, legen Sie über die Schaltfläche unten Ihr Passwort fest. Ihr Benutzername ist die E-Mail-Adresse, an die diese Nachricht gesendet wurde.</p>{{ else }}<p style="margin:0 0 20px;font-size:15px;line-height:1.5;color:#3d5257;">Ihr Abonnement ist aktiv. Um sich im Dashboard Ihrer Werkstatt anzumelden, legen Sie über die Schaltfläche unten Ihr Passwort fest. Ihr Benutzername ist die E-Mail-Adresse, an die diese Nachricht gesendet wurde.</p>{{ end }}
                 <p style="margin:0 0 24px;">
                   <a href="{{ .ConfirmationURL }}"
                      style="display:inline-block;background:#0f766e;color:#ffffff;text-decoration:none;font-weight:bold;font-size:15px;padding:12px 22px;border-radius:10px;">Passwort festlegen und anmelden</a>
                 </p>
-                <p style="margin:0 0 8px;font-size:13px;line-height:1.5;color:#5b6f73;">Melden Sie sich danach immer unter {{ .SiteURL }}/entrar mit dieser E-Mail-Adresse und Ihrem Passwort an. Wenn Sie dieses Abonnement nicht abgeschlossen haben, ignorieren Sie diese E-Mail.</p>
+                <p style="margin:0 0 8px;font-size:13px;line-height:1.5;color:#5b6f73;">Melden Sie sich danach immer unter {{ .SiteURL }}/entrar mit dieser E-Mail-Adresse und Ihrem Passwort an.{{ if .Data.team_workshop }} Wenn Sie diese Einladung nicht erwartet haben, ignorieren Sie diese E-Mail.{{ else }} Wenn Sie dieses Abonnement nicht abgeschlossen haben, ignorieren Sie diese E-Mail.{{ end }}</p>
                 <p style="margin:0;font-size:12px;line-height:1.5;color:#7b8c8f;word-break:break-all;">
                   Falls die Schaltfläche nicht funktioniert, kopieren Sie diesen Link in Ihren Browser:<br />{{ .ConfirmationURL }}
                 </p>
                 {{ else }}
                 <h1 style="margin:0 0 12px;font-size:22px;">Bem-vindo ao Carmaintrack</h1>
-                <p style="margin:0 0 20px;font-size:15px;line-height:1.5;color:#3d5257;">A sua subscrição está ativa. Para entrar no painel da sua oficina, defina a sua palavra-passe no botão abaixo. O seu utilizador é o email onde está a receber esta mensagem.</p>
+                {{ if .Data.team_workshop }}<p style="margin:0 0 20px;font-size:15px;line-height:1.5;color:#3d5257;">Foi convidado para a equipa da oficina <b>{{ .Data.team_workshop }}</b> no Carmaintrack. Para entrar, defina a sua palavra-passe no botão abaixo. O seu utilizador é o email onde está a receber esta mensagem.</p>{{ else }}<p style="margin:0 0 20px;font-size:15px;line-height:1.5;color:#3d5257;">A sua subscrição está ativa. Para entrar no painel da sua oficina, defina a sua palavra-passe no botão abaixo. O seu utilizador é o email onde está a receber esta mensagem.</p>{{ end }}
                 <p style="margin:0 0 24px;">
                   <a href="{{ .ConfirmationURL }}"
                      style="display:inline-block;background:#0f766e;color:#ffffff;text-decoration:none;font-weight:bold;font-size:15px;padding:12px 22px;border-radius:10px;">Definir palavra-passe e entrar</a>
                 </p>
-                <p style="margin:0 0 8px;font-size:13px;line-height:1.5;color:#5b6f73;">Depois disso, entre sempre em {{ .SiteURL }}/entrar com este email e a palavra-passe que escolher. Se não fez esta subscrição, ignore este email.</p>
+                <p style="margin:0 0 8px;font-size:13px;line-height:1.5;color:#5b6f73;">Depois disso, entre sempre em {{ .SiteURL }}/entrar com este email e a palavra-passe que escolher.{{ if .Data.team_workshop }} Se não estava à espera deste convite, ignore este email.{{ else }} Se não fez esta subscrição, ignore este email.{{ end }}</p>
                 <p style="margin:0;font-size:12px;line-height:1.5;color:#7b8c8f;word-break:break-all;">
                   Se o botão não funcionar, copie este link para o navegador:<br />{{ .ConfirmationURL }}
                 </p>

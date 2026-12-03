@@ -1,6 +1,7 @@
 -- CARMAINTRACK — esquema Supabase
 -- Corre este script no SQL Editor do teu projeto Supabase antes de usar a app.
--- Cada conta (oficina) só vê os seus próprios dados (Row Level Security).
+-- Cada oficina só vê os seus próprios dados (Row Level Security). Uma oficina
+-- tem um dono (quem paga a subscrição) e pode ter outros utilizadores (equipa).
 -- O portal público do cliente lê os dados de UM veículo através da função
 -- public_vehicle(token), que só devolve o necessário para essa página.
 
@@ -29,9 +30,63 @@ alter table workshops add column if not exists theme jsonb;
 -- Tamanhos de etiqueta personalizados: [{ "w": 70, "h": 40, "name": "..." }] em mm.
 alter table workshops add column if not exists label_sizes jsonb not null default '[]';
 
+-- Lembretes automáticos (extra pago) e resumo semanal por email (api/cron.js).
+alter table workshops add column if not exists auto_reminders boolean not null default false;
+alter table workshops add column if not exists reminder_lang text not null default 'pt-PT';
+alter table workshops add column if not exists weekly_digest boolean not null default true;
+
+-- Equipa: quem pode usar cada oficina. O dono também está aqui (role 'owner').
+-- Só o servidor escreve nesta tabela (api/team.js).
+create table if not exists workshop_members (
+  user_id uuid primary key references auth.users on delete cascade, -- cada pessoa pertence a uma só oficina
+  workshop_id uuid not null references workshops on delete cascade,
+  email text not null default '',
+  role text not null default 'member' check (role in ('owner', 'member')),
+  created_at timestamptz not null default now()
+);
+create index if not exists workshop_members_workshop_idx on workshop_members (workshop_id);
+
+-- Donos das oficinas que já existiam (pode correr várias vezes).
+insert into workshop_members (workshop_id, user_id, email, role)
+select w.id, w.owner_id, coalesce(u.email, ''), 'owner'
+from workshops w join auth.users u on u.id = w.owner_id
+on conflict (user_id) do nothing;
+
+-- Cada oficina nova junta logo o dono à equipa.
+create or replace function add_owner_member() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  insert into workshop_members (workshop_id, user_id, email, role)
+  values (new.id, new.owner_id, coalesce((select email from auth.users where id = new.owner_id), ''), 'owner')
+  on conflict (user_id) do nothing;
+  return new;
+end;
+$$;
+drop trigger if exists workshops_add_owner on workshops;
+create trigger workshops_add_owner after insert on workshops
+  for each row execute function add_owner_member();
+
+-- Ninguém da equipa pode passar a dono a partir da app (o servidor pode).
+create or replace function workshops_keep_owner() returns trigger
+language plpgsql as $$
+begin
+  if new.owner_id is distinct from old.owner_id and auth.uid() is not null then
+    raise exception 'O dono da oficina não pode ser alterado.';
+  end if;
+  return new;
+end;
+$$;
+drop trigger if exists workshops_keep_owner on workshops;
+create trigger workshops_keep_owner before update on workshops
+  for each row execute function workshops_keep_owner();
+
+-- Oficina da pessoa com sessão iniciada: aquela de que faz parte (ou é dona).
 create or replace function my_workshop_id() returns uuid
 language sql stable security definer set search_path = public as $$
-  select id from workshops where owner_id = auth.uid()
+  select coalesce(
+    (select workshop_id from workshop_members where user_id = auth.uid()),
+    (select id from workshops where owner_id = auth.uid())
+  )
 $$;
 
 -- Clientes ----------------------------------------------------------------
@@ -106,15 +161,43 @@ create table if not exists subscriptions (
   cancel_at_period_end boolean not null default false,
   updated_at timestamptz not null default now()
 );
+-- Extra "lembretes automáticos": é outra subscrição no Stripe (pode ser mensal
+-- com o plano anual), guardada na mesma linha.
+alter table subscriptions add column if not exists addon_subscription_id text unique;
+alter table subscriptions add column if not exists addon_status text;
+alter table subscriptions add column if not exists addon_period_end timestamptz;
 
 -- 'past_due' dá alguns dias de tolerância enquanto o Stripe tenta cobrar de novo.
+-- Vale a subscrição do dono da oficina (para toda a equipa) ou a da própria conta
+-- (dono que ainda não tem oficina criada).
 create or replace function has_active_subscription() returns boolean
 language sql stable security definer set search_path = public as $$
   select exists (
     select 1 from subscriptions
-    where user_id = auth.uid() and status in ('active', 'trialing', 'past_due')
+    where status in ('active', 'trialing', 'past_due')
+      and user_id in (auth.uid(), (select owner_id from workshops where id = my_workshop_id()))
   )
 $$;
+
+-- Subscrição que vale para quem tem sessão iniciada (a do dono, para a equipa),
+-- sem os ids do Stripe. Usada pela app em vez de ler a tabela diretamente.
+create or replace function my_subscription() returns json
+language sql stable security definer set search_path = public as $$
+  select json_build_object(
+    'status', s.status,
+    'plan', s.plan,
+    'current_period_end', s.current_period_end,
+    'cancel_at_period_end', s.cancel_at_period_end,
+    'addon_status', s.addon_status,
+    'addon_period_end', s.addon_period_end,
+    'has_stripe', s.stripe_customer_id is not null,
+    'is_owner', s.user_id = auth.uid()
+  )
+  from subscriptions s
+  where s.user_id = coalesce((select owner_id from workshops where id = my_workshop_id()), auth.uid())
+$$;
+revoke all on function my_subscription() from public;
+grant execute on function my_subscription() to authenticated;
 
 -- Fotografias dos veículos -------------------------------------------------
 -- Os ficheiros ficam no Supabase Storage (bucket privado "vehicle-photos"),
@@ -131,6 +214,28 @@ create index if not exists vehicle_photos_vehicle_idx on vehicle_photos (vehicle
 insert into storage.buckets (id, name, public)
 values ('vehicle-photos', 'vehicle-photos', false)
 on conflict (id) do nothing;
+
+-- Lembretes enviados ------------------------------------------------------
+-- Automáticos (SMS, api/cron.js, escritos pelo servidor) e os enviados à mão
+-- pelo WhatsApp (escritos pela app). Partilhados por toda a equipa.
+create table if not exists reminder_log (
+  id uuid primary key default gen_random_uuid(),
+  workshop_id uuid not null default my_workshop_id() references workshops on delete cascade,
+  vehicle_id uuid not null references vehicles on delete cascade,
+  service_id uuid references services on delete cascade, -- revisão a que o lembrete se refere
+  kind text not null check (kind in ('soon', 'overdue')),
+  channel text not null check (channel in ('sms', 'whatsapp')),
+  status text not null default 'sent' check (status in ('sent', 'failed')),
+  phone text,
+  segments int not null default 0, -- partes de SMS cobradas
+  error text,
+  provider_id text,
+  sent_by uuid default auth.uid() references auth.users on delete set null,
+  created_at timestamptz not null default now()
+);
+create index if not exists reminder_log_workshop_idx on reminder_log (workshop_id, created_at desc);
+-- Um lembrete de cada tipo por revisão.
+create unique index if not exists reminder_log_once on reminder_log (vehicle_id, service_id, kind) where status = 'sent';
 
 -- Identificação pela matrícula (api/plate-lookup.js) ------------------------
 -- Cache partilhada das consultas ao serviço de matrículas; só o servidor
@@ -149,13 +254,41 @@ alter table vehicles enable row level security;
 alter table services enable row level security;
 alter table subscriptions enable row level security;
 alter table vehicle_photos enable row level security;
+alter table workshop_members enable row level security;
+alter table reminder_log enable row level security;
 
 -- Sem subscrição ativa, a conta deixa de ler e escrever os dados da oficina.
 
+-- A equipa lê e altera a oficina; só o dono a cria (uma vez) ou apaga.
 drop policy if exists workshops_owner on workshops;
-create policy workshops_owner on workshops for all
-  using (owner_id = auth.uid() and has_active_subscription())
-  with check (owner_id = auth.uid() and has_active_subscription());
+drop policy if exists workshops_team_read on workshops;
+create policy workshops_team_read on workshops for select
+  using (id = my_workshop_id() and has_active_subscription());
+drop policy if exists workshops_team_update on workshops;
+create policy workshops_team_update on workshops for update
+  using (id = my_workshop_id() and has_active_subscription())
+  with check (id = my_workshop_id() and has_active_subscription());
+drop policy if exists workshops_owner_insert on workshops;
+create policy workshops_owner_insert on workshops for insert
+  with check (
+    owner_id = auth.uid() and has_active_subscription()
+    and not exists (select 1 from workshop_members where user_id = auth.uid())
+  );
+drop policy if exists workshops_owner_delete on workshops;
+create policy workshops_owner_delete on workshops for delete
+  using (owner_id = auth.uid());
+
+drop policy if exists workshop_members_team on workshop_members;
+create policy workshop_members_team on workshop_members for select
+  using (workshop_id = my_workshop_id() and has_active_subscription());
+
+-- A equipa vê todos os lembretes e regista os que envia pelo WhatsApp.
+drop policy if exists reminder_log_team_read on reminder_log;
+create policy reminder_log_team_read on reminder_log for select
+  using (workshop_id = my_workshop_id() and has_active_subscription());
+drop policy if exists reminder_log_team_insert on reminder_log;
+create policy reminder_log_team_insert on reminder_log for insert
+  with check (workshop_id = my_workshop_id() and has_active_subscription() and channel = 'whatsapp' and status = 'sent');
 
 drop policy if exists clients_owner on clients;
 create policy clients_owner on clients for all

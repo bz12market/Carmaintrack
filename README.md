@@ -77,7 +77,34 @@ Para desligar um plano, muda `enabled` para `false`.
   primeiro) e pode ser editada à mão. A quilometragem do veículo é atualizada.
 - **Lembretes**: mostra os veículos atrasados ou dentro do prazo de aviso. O
   botão abre o WhatsApp do cliente com a mensagem já escrita e o link do
-  histórico, e marca o lembrete como enviado.
+  histórico, e marca o lembrete como enviado. Os envios ficam na base de dados
+  (`reminder_log`), por isso toda a equipa vê o que já foi enviado. Um veículo
+  que passa de "a vencer" a "atrasado" volta a aparecer por enviar.
+- **Lembretes automáticos por SMS** (extra pago, ver abaixo): todas as manhãs,
+  `api/cron.js` envia um SMS a cada cliente com a revisão a vencer ou atrasada
+  (um quando está a chegar e outro se ficar atrasada), com o nome da oficina e
+  o link do histórico. Liga-se em **Personalizar → Lembretes automáticos por
+  SMS**, onde também se escolhe a língua dos SMS e se vê quantos SMS já foram
+  usados no mês. Os SMS seguem sem acentos, para caberem numa só mensagem de
+  160 caracteres.
+- **Resumo semanal por email**: à segunda-feira de manhã, o dono da oficina
+  recebe um email "esta semana tem N lembretes por enviar", com a lista e um
+  botão para os lembretes. Só é enviado quando há lembretes por enviar e
+  desliga-se em Personalizar.
+- **Equipa** (Personalizar → Equipa): o dono convida outras pessoas da oficina
+  (até 10, contando com ele) pelo email. Cada uma recebe um convite para
+  escolher a palavra-passe e entra com o seu próprio login. Todos veem e
+  registam os mesmos dados; só o dono convida, retira pessoas e gere a
+  subscrição. A equipa usa a subscrição do dono.
+- **Exportar** (Personalizar → Os seus dados): um ficheiro Excel com as folhas
+  Clientes, Veículos e Serviços, ou um CSV de cada uma. É gerado no browser.
+- **Importar clientes e veículos** de um Excel (.xlsx) ou CSV, em Clientes ou
+  em Personalizar → Os seus dados. A app adivinha o que é cada coluna (pelos
+  títulos, em várias línguas) e deixa corrigir. Antes de gravar mostra o que
+  vai ser criado. Nada do que já existe é alterado: as matrículas repetidas
+  ficam de fora e os clientes com o mesmo telemóvel (ou o mesmo nome, sem
+  telemóvel) são reaproveitados. Há um modelo .xlsx para descarregar, e um
+  Excel exportado pela app também pode ser importado.
 - **Etiquetas e QR**: cada veículo tem um código QR único. A etiqueta para
   colar no interior do para-brisas, no lugar do autocolante de papel da
   mudança de óleo, tem:
@@ -120,8 +147,9 @@ Para desligar um plano, muda `enabled` para `false`.
   com o mesmo tamanho, margens "Nenhuma", escala 100% e desativa "Cabeçalhos
   e rodapés".
 - **Personalizar**: logótipo, nome, slogan, telefone, WhatsApp e morada;
-  intervalo padrão de revisão (km/meses) e limites de aviso (km/dias); estado
-  da subscrição.
+  intervalo padrão de revisão (km/meses) e limites de aviso (km/dias);
+  lembretes automáticos, resumo semanal, equipa, exportar/importar e estado da
+  subscrição.
 - **Cores**, também em Personalizar: 7 paletas predefinidas (Petróleo,
   Oceano, Ameixa e Areia, claras; Grafite, Floresta e Meia-noite, escuras) ou
   uma paleta personalizada (modo claro/escuro, cor principal, cor secundária,
@@ -170,7 +198,13 @@ As funções de pagamento (`/api/...`) só correm com a Vercel CLI:
 | `STRIPE_PRICE_MENSAL` | Stripe → Product catalog → o produto → o preço mensal (`price_...`) |
 | `STRIPE_PRICE_ANUAL` | o preço anual (`price_...`) |
 | `STRIPE_TAX_RATE_ID` | Stripe → Product catalog → Tax rates → IVA 23% (`txr_...`) |
-| `APP_URL` | (opcional) o endereço público, se usares domínio próprio |
+| `STRIPE_PRICE_LEMBRETES` | (extra) o preço mensal dos lembretes automáticos por SMS (`price_...`) |
+| `TWILIO_ACCOUNT_SID` / `TWILIO_AUTH_TOKEN` | (extra) Twilio → Console → Account Info |
+| `TWILIO_FROM` | (extra) remetente dos SMS: um número Twilio (`+351...`) ou um nome alfanumérico registado (até 11 caracteres, p.ex. `Carmaintrk`). Em alternativa, `TWILIO_MESSAGING_SERVICE_SID` (`MG...`) |
+| `RESEND_API_KEY` | (resumo semanal) Resend → API Keys |
+| `EMAIL_FROM` | (resumo semanal) remetente, p.ex. `Carmaintrack <avisos@o-teu-dominio.pt>` (domínio verificado no Resend) |
+| `CRON_SECRET` | um texto aleatório comprido; a Vercel envia-o à tarefa diária (`api/cron.js`) |
+| `APP_URL` | (recomendado) o endereço público; é usado nos links dos SMS e dos emails |
 | `PLATE_API_USERNAME` | (opcional) utilizador do serviço de matrículas RegCheck ([matricula.co.pt](https://www.matricula.co.pt)); sem ele, a marca e o modelo preenchem-se à mão |
 | `QZ_CERTIFICATE` / `QZ_PRIVATE_KEY` | (opcional) certificado e chave privada (PEM) para o QZ Tray não pedir autorização; ver abaixo |
 
@@ -179,7 +213,10 @@ Depois de mudar variáveis, faz **Redeploy** da produção.
 ### Supabase
 
 1. Em **SQL Editor**, corre `supabase/schema.sql` (pode ser corrido de novo
-   sobre uma instalação anterior: só acrescenta o que falta).
+   sobre uma instalação anterior: só acrescenta o que falta). **Depois de
+   atualizar a app, corre-o outra vez**: esta versão acrescenta a equipa
+   (`workshop_members`), o registo de lembretes (`reminder_log`), as opções
+   dos lembretes automáticos e as colunas do extra.
 2. Em **Authentication → Sign In / Providers**, desliga **Allow new users to
    sign up**. As contas passam a ser criadas só pelo servidor, depois do
    pagamento.
@@ -191,7 +228,9 @@ Depois de mudar variáveis, faz **Redeploy** da produção.
    escolhe a da conta (`{{ .Data.lang }}`, guardada pela app); sem língua
    guardada usa português de Portugal:
    - **Invite user**: assunto "Carmaintrack: defina a sua palavra-passe /
-     set your password", corpo `convite.html`;
+     set your password", corpo `convite.html` (também é o convite para a
+     equipa de uma oficina: o texto muda sozinho; se já colaste uma versão
+     anterior, cola-a de novo);
    - **Reset password**: assunto "Carmaintrack: nova palavra-passe / new
      password", corpo `recuperar-palavra-passe.html`.
 
@@ -225,10 +264,34 @@ on conflict (user_id) do update set status = 'active';
    Add destination.)
 4. **Settings → Billing → Customer portal**: ativa o portal (cancelar
    subscrição, atualizar método de pagamento, ver faturas).
-5. **Settings → Payment methods**: ativa os métodos que queres aceitar
+5. (Extra) **Lembretes automáticos por SMS**: cria outro produto,
+   "Carmaintrack · Lembretes automáticos", com um preço recorrente **mensal**
+   em EUR, sem IVA (4,90 €), e põe o id em `STRIPE_PRICE_LEMBRETES`. O preço e
+   o número de SMS incluídos mostrados na app estão em `ADDON`, em
+   `src/config/plans.js`: ajusta-os ao custo real dos SMS (cerca de 0,05-0,07 €
+   cada, para Portugal, no Twilio). O extra é uma subscrição à parte no mesmo
+   cliente do Stripe: aparece no mesmo portal de faturação e termina sozinho
+   se a subscrição principal for cancelada.
+6. **Settings → Payment methods**: ativa os métodos que queres aceitar
    (cartão e débito direto SEPA funcionam com subscrições).
-6. Testa primeiro em **modo de teste** (chaves `sk_test_...`, cartão
+7. Testa primeiro em **modo de teste** (chaves `sk_test_...`, cartão
    `4242 4242 4242 4242`) e só depois muda para as chaves reais.
+
+### Lembretes automáticos e resumo semanal
+
+- `vercel.json` agenda `api/cron.js` uma vez por dia, às 8h00 UTC (Vercel →
+  Settings → Cron Jobs). A Vercel envia `CRON_SECRET`; sem ele a função
+  recusa o pedido.
+- **SMS** (Twilio): cria uma conta, compra um número ou regista um remetente
+  alfanumérico e define as variáveis `TWILIO_*`. Cada oficina com o extra
+  ativo e a opção ligada recebe no máximo `ADDON.sms` partes de SMS por mês.
+  Cada envio fica em `reminder_log`; um SMS que falhou não é repetido e
+  aparece nos Lembretes com o aviso "não foi entregue".
+- **Resumo semanal** (Resend): define `RESEND_API_KEY` e `EMAIL_FROM`. É
+  enviado à segunda-feira na língua da conta do dono.
+- Para testar à mão (envia mesmo!):
+  `curl -H "Authorization: Bearer $CRON_SECRET" "https://<endereço>/api/cron?digest=1"`
+  (`digest=1` envia o resumo mesmo que não seja segunda-feira).
 
 ### Fotografias (Supabase Storage)
 
@@ -282,14 +345,16 @@ do cliente. A escolha fica guardada nesse dispositivo.
 
 - **Pontos/fidelização**: cartão de revisões, pontos por visita e prémios.
 - **Marcações online**: o cliente escolhe o dia e a hora a partir do portal.
-- **Lembretes automáticos**, enviados por email/SMS sem intervenção manual.
+- **Lembretes automáticos pela API do WhatsApp Business** (hoje são por SMS).
 
 ## Estrutura
 
 ```
 .
 ├── api/                     funções do servidor (Vercel): checkout, registo,
-│                            webhook do Stripe e portal de faturação
+│                            webhook do Stripe, portal de faturação, equipa
+│                            (team.js), extra de SMS (addon.js) e a tarefa
+│                            diária de lembretes e resumo semanal (cron.js)
 ├── supabase/schema.sql      tabelas, subscrições, RLS e função do portal
 └── src/
     ├── App.jsx              zonas (landing, /app, /demo), login e subscrição
