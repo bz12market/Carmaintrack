@@ -18,6 +18,7 @@ import VehicleDetail from "./pages/VehicleDetail.jsx";
 import Reminders from "./pages/Reminders.jsx";
 import Cards from "./pages/Cards.jsx";
 import Settings from "./pages/Settings.jsx";
+import Contact from "./pages/Contact.jsx";
 import Landing from "./pages/Landing.jsx";
 import Register from "./pages/Register.jsx";
 import { SetPassword, SubscriptionRequired } from "./pages/Account.jsx";
@@ -213,6 +214,7 @@ function AdminApp({ path, url }) {
   else if (path === "/lembretes") page = <Reminders />;
   else if (path === "/cartoes") page = <Cards key={url} />;
   else if (path === "/personalizar") page = <Settings />;
+  else if (path === "/contacto") page = <Contact email={session.user?.email} />;
   else page = <Dashboard />;
 
   const close = () => setModal(null);

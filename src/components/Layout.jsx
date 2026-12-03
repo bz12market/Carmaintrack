@@ -11,6 +11,7 @@ import {
   X,
   UserPlus,
   Wrench,
+  LifeBuoy,
 } from "lucide-react";
 import { useStore } from "../lib/store.js";
 import { isDemo, signOut } from "../lib/db.js";
@@ -28,6 +29,7 @@ const NAV = [
   { to: "/lembretes", label: k("Lembretes"), icon: Bell, badge: true },
   { to: "/cartoes", label: k("Etiquetas e QR"), icon: QrCode },
   { to: "/personalizar", label: k("Personalizar"), icon: Palette },
+  { to: "/contacto", label: k("Ajuda e contacto"), icon: LifeBuoy },
 ];
 
 export function Logo({ workshop, size = 40 }) {

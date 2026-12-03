@@ -109,6 +109,25 @@ export async function getSubscription() {
   return data;
 }
 
+/** Envia uma mensagem à equipa do Carmaintrack (api/feedback.js). */
+export async function sendFeedback(kind, message) {
+  if (isDemo) throw new DemoReadOnlyError();
+  const { item } = await api("feedback", { kind, message, page: window.location.pathname });
+  return item;
+}
+
+/** Mensagens que esta conta já enviou (as mais recentes primeiro). */
+export async function listFeedback() {
+  if (isDemo) return [];
+  const { data, error } = await supabase
+    .from("feedback")
+    .select("id, kind, message, status, created_at")
+    .order("created_at", { ascending: false })
+    .limit(20);
+  if (error) throw error;
+  return data;
+}
+
 /** Equipa da oficina (api/team.js): { members, isOwner, max }. */
 export async function teamAction(action, body = {}) {
   if (isDemo) {

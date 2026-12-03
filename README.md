@@ -146,6 +146,16 @@ Para desligar um plano, muda `enabled` para `false`.
   Sem impressão direta, na janela de impressão escolhe a impressora e o papel
   com o mesmo tamanho, margens "Nenhuma", escala 100% e desativa "Cabeçalhos
   e rodapés".
+- **Ajuda e contacto** (menu lateral): a oficina escreve à equipa do
+  Carmaintrack. Escolhe o assunto (sugestão, problema/erro, reclamação, elogio
+  ou outro) e escreve a mensagem. A mensagem fica na tabela `feedback` e é
+  enviada por email para `FEEDBACK_EMAIL`. Basta carregar em "Responder" no
+  email para responder à oficina. O email inclui a oficina, quem escreveu, o
+  plano, a língua e o browser. Na mesma página a oficina vê as mensagens que
+  já enviou e o estado de cada uma (Enviada, Lida, Respondida, Resolvida).
+  Para mudar o estado, edita a coluna `status` no Supabase (Table Editor →
+  feedback: `nova`, `lida`, `respondida`, `resolvida`). Cada conta pode enviar
+  até 10 mensagens por dia.
 - **Personalizar**: logótipo, nome, slogan, telefone, WhatsApp e morada;
   intervalo padrão de revisão (km/meses) e limites de aviso (km/dias);
   lembretes automáticos, resumo semanal, equipa, exportar/importar e estado da
@@ -203,6 +213,8 @@ As funções de pagamento (`/api/...`) só correm com a Vercel CLI:
 | `TWILIO_FROM` | (extra) remetente dos SMS: um número Twilio (`+351...`) ou um nome alfanumérico registado (até 11 caracteres, p.ex. `Carmaintrk`). Em alternativa, `TWILIO_MESSAGING_SERVICE_SID` (`MG...`) |
 | `RESEND_API_KEY` | (resumo semanal) Resend → API Keys |
 | `EMAIL_FROM` | (resumo semanal) remetente, p.ex. `Carmaintrack <avisos@o-teu-dominio.pt>` (domínio verificado no Resend) |
+| `FEEDBACK_EMAIL` | o teu email, onde chegam as mensagens de "Ajuda e contacto" (usa também `RESEND_API_KEY` e `EMAIL_FROM`). Sem ele, as mensagens ficam só na tabela `feedback` |
+| `VITE_SUPPORT_EMAIL` | (opcional) email de apoio mostrado na página "Ajuda e contacto" ("Prefere email? Escreva para ...") |
 | `CRON_SECRET` | um texto aleatório comprido; a Vercel envia-o à tarefa diária (`api/cron.js`) |
 | `APP_URL` | (recomendado) o endereço público; é usado nos links dos SMS e dos emails |
 | `PLATE_API_USERNAME` | (opcional) utilizador do serviço de matrículas RegCheck ([matricula.co.pt](https://www.matricula.co.pt)); sem ele, a marca e o modelo preenchem-se à mão |
