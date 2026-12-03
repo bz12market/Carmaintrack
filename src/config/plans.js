@@ -46,3 +46,15 @@ export const PLAN_FEATURES = [
 ];
 
 export const enabledPlans = () => PLANS.filter((p) => p.enabled);
+
+// Extra pago: lembretes automáticos por SMS (api/addon.js, api/cron.js).
+// O valor cobrado é o do preço no Stripe (variável STRIPE_PRICE_LEMBRETES,
+// mensal); aqui fica o texto a mostrar e o limite de SMS por mês.
+// Cada SMS custa à volta de 0,05-0,07 € (Twilio, Portugal): ajusta o preço e o
+// limite ao custo real.
+export const ADDON = {
+  id: "lembretes",
+  enabled: true,
+  amount: 4.9, // € sem IVA, por mês
+  sms: 50, // partes de SMS incluídas por mês e por oficina
+};

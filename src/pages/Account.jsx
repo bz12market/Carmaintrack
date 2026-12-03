@@ -33,7 +33,7 @@ async function openBillingPortal(setMsg) {
  * Definir a palavra-passe depois de um link enviado por email: recuperação
  * ou, com `welcome`, o convite de boas-vindas enviado depois de subscrever.
  */
-export function SetPassword({ onDone, welcome = false }) {
+export function SetPassword({ onDone, welcome = false, team = "" }) {
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
@@ -52,7 +52,13 @@ export function SetPassword({ onDone, welcome = false }) {
   return (
     <AuthShell
       title={welcome ? t("Bem-vindo ao Carmaintrack") : t("Definir nova palavra-passe")}
-      subtitle={welcome ? t("A sua subscrição está ativa. Escolha uma palavra-passe para entrar no painel.") : undefined}
+      subtitle={
+        welcome
+          ? team
+            ? t("Foi convidado para a equipa da oficina {name}. Escolha uma palavra-passe para entrar no painel.", { name: team })
+            : t("A sua subscrição está ativa. Escolha uma palavra-passe para entrar no painel.")
+          : undefined
+      }
     >
       <form onSubmit={submit} className="card space-y-4 p-5">
         <Field label={welcome ? t("Palavra-passe (mín. 8 caracteres)") : t("Nova palavra-passe (mín. 8 caracteres)")}>
@@ -70,7 +76,24 @@ export function SetPassword({ onDone, welcome = false }) {
 /** Ecrã mostrado a quem tem login mas não tem subscrição ativa. */
 export function SubscriptionRequired({ subscription, email, onRefresh }) {
   const [msg, setMsg] = useState("");
-  const hasStripe = !!subscription?.stripe_customer_id;
+  const hasStripe = !!subscription?.has_stripe;
+  // Quem faz parte da equipa usa a subscrição do dono: não pode renová-la.
+  if (subscription && !subscription.is_owner)
+    return (
+      <AuthShell title={t("A subscrição da oficina não está ativa")} subtitle={email}>
+        <div className="card space-y-4 p-5 text-sm text-ink-2">
+          <p>{t("Os dados da oficina ficam guardados. Peça ao dono da oficina para renovar a subscrição.")}</p>
+          <div className="flex justify-between pt-2">
+            <button onClick={onRefresh} className="flex items-center gap-1.5 text-muted hover:text-ink">
+              <RefreshCw size={14} /> {t("Verificar de novo")}
+            </button>
+            <button onClick={() => signOut().then(() => go("/entrar"))} className="flex items-center gap-1.5 text-muted hover:text-ink">
+              <LogOut size={14} /> {t("Sair")}
+            </button>
+          </div>
+        </div>
+      </AuthShell>
+    );
   return (
     <AuthShell
       title={subscription ? t("A subscrição não está ativa") : t("Esta conta não tem subscrição")}
@@ -113,7 +136,7 @@ export function SubscriptionPanel({ subscription }) {
     return (
       <section className="card space-y-2 p-5">
         <h2 className="font-bold text-ink">{t("Subscrição")}</h2>
-        <p className="text-sm text-muted">{t("Na demonstração não há subscrição. Os dados ficam só neste browser.")}</p>
+        <p className="text-sm text-muted">{t("Na demonstração não há subscrição. Nada do que muda fica guardado.")}</p>
       </section>
     );
   const s = subscription;
@@ -132,7 +155,9 @@ export function SubscriptionPanel({ subscription }) {
         )}
       </div>
       {msg && <p className="rounded-xl bg-danger/10 px-3 py-2 text-sm text-danger">{msg}</p>}
-      {s?.stripe_customer_id ? (
+      {s && !s.is_owner ? (
+        <p className="text-xs text-subtle">{t("A subscrição é gerida pelo dono da oficina.")}</p>
+      ) : s?.has_stripe ? (
         <Button variant="ghost" onClick={() => openBillingPortal(setMsg)}>
           <CreditCard size={16} /> {t("Gerir subscrição e faturas")}
         </Button>

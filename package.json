@@ -17,7 +17,9 @@
     "qz-tray": "^2.2.4",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "stripe": "^17.7.0"
+    "read-excel-file": "^9.3.20",
+    "stripe": "^17.7.0",
+    "write-excel-file": "^4.1.1"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.0.0",

@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { demoSeed } from "./demoSeed.js";
+import { fetchAll } from "./paged.js";
 import { resizeImage } from "./util.js";
 import { getLanguage, t } from "./i18n.js";
 
@@ -96,12 +97,32 @@ export async function updatePassword(password) {
   if (error) throw error;
 }
 
-/** Subscrição da conta com sessão iniciada (ou null). */
+/**
+ * Subscrição que vale para a conta com sessão iniciada (ou null): a própria ou,
+ * para quem faz parte da equipa de uma oficina, a do dono.
+ * { status, plan, current_period_end, cancel_at_period_end, addon_status, addon_period_end, has_stripe, is_owner }
+ */
 export async function getSubscription() {
-  if (isDemo) return { status: "active", demo: true };
-  const { data, error } = await supabase.from("subscriptions").select("*").maybeSingle();
+  if (isDemo) return { status: "active", demo: true, is_owner: true };
+  const { data, error } = await supabase.rpc("my_subscription");
   if (error) throw error;
   return data;
+}
+
+/** Equipa da oficina (api/team.js): { members, isOwner, max }. */
+export async function teamAction(action, body = {}) {
+  if (isDemo) {
+    if (action !== "list") throw new DemoReadOnlyError();
+    return {
+      isOwner: true,
+      max: 10,
+      members: [
+        { user_id: "demo-1", email: "geral@oficina-exemplo.pt", role: "owner", pending: false },
+        { user_id: "demo-2", email: "rui.mecanico@oficina-exemplo.pt", role: "member", pending: false },
+      ],
+    };
+  }
+  return api("team", { action, ...body });
 }
 
 export const ACTIVE_STATUSES = ["active", "trialing", "past_due"];
@@ -182,15 +203,33 @@ export async function loadAll() {
     workshop = res.data;
   }
 
-  const results = await Promise.all(
-    TABLES.map((t) => supabase.from(t).select("*").order("created_at", { ascending: true }))
-  );
-  const out = { workshop };
-  results.forEach((r, i) => {
-    if (r.error) throw r.error;
-    out[TABLES[i]] = r.data;
-  });
+  // Às páginas: o Supabase devolve no máximo 1000 linhas por pedido.
+  const [results, reminders] = await Promise.all([
+    Promise.all(TABLES.map((t) => fetchAll(() => supabase.from(t).select("*").order("created_at").order("id")))),
+    fetchAll(() =>
+      supabase
+        .from("reminder_log")
+        .select("id, vehicle_id, service_id, kind, channel, status, segments, error, created_at")
+        .order("created_at")
+        .order("id")
+    ),
+  ]);
+  const out = { workshop, reminders };
+  results.forEach((rows, i) => (out[TABLES[i]] = rows));
   return out;
+}
+
+/** Regista um lembrete enviado à mão pelo WhatsApp (partilhado com a equipa). */
+export async function logReminder(vehicle, st) {
+  if (isDemo) throw new DemoReadOnlyError();
+  const { data, error } = await supabase
+    .from("reminder_log")
+    .insert({ vehicle_id: vehicle.id, service_id: st.last?.id ?? null, kind: st.status, channel: "whatsapp" })
+    .select("id, vehicle_id, service_id, kind, channel, status, segments, error, created_at")
+    .single();
+  // Já registado (por outra pessoa da equipa ou por SMS): não é um erro.
+  if (error && error.code !== "23505") throw error;
+  return data;
 }
 
 /** Insere ou atualiza uma linha e devolve-a tal como ficou guardada. */
@@ -214,6 +253,45 @@ export async function removeRow(table, id) {
   }
   const { error } = await supabase.from(table).delete().eq("id", id);
   if (error) throw error;
+}
+
+/**
+ * Importação (src/lib/importData.js): cria os clientes novos e depois os
+ * veículos, em lotes. Devolve { clients, vehicles } tal como ficaram guardados.
+ */
+export async function importRecords(plan, onProgress = () => {}) {
+  if (isDemo) throw new DemoReadOnlyError();
+  const BATCH = 500;
+  const refToId = {};
+  const savedClients = [];
+  const total = plan.clients.length + plan.vehicles.length;
+  let done = 0;
+
+  for (let i = 0; i < plan.clients.length; i += BATCH) {
+    const chunk = plan.clients.slice(i, i + BATCH);
+    const { data, error } = await supabase
+      .from("clients")
+      .insert(chunk.map(({ ref, ...c }) => c)) // eslint-disable-line no-unused-vars
+      .select();
+    if (error) throw error;
+    // O Postgres devolve as linhas pela ordem em que foram inseridas.
+    data.forEach((row, j) => (refToId[chunk[j].ref] = row.id));
+    savedClients.push(...data);
+    onProgress((done += chunk.length), total);
+  }
+
+  const savedVehicles = [];
+  for (let i = 0; i < plan.vehicles.length; i += BATCH) {
+    const chunk = plan.vehicles.slice(i, i + BATCH).map(({ clientRef, ...v }) => ({
+      ...v,
+      client_id: clientRef ? refToId[clientRef] || clientRef : null,
+    }));
+    const { data, error } = await supabase.from("vehicles").insert(chunk).select();
+    if (error) throw error;
+    savedVehicles.push(...data);
+    onProgress((done += chunk.length), total);
+  }
+  return { clients: savedClients, vehicles: savedVehicles };
 }
 
 // --- Fotografias dos veículos ------------------------------------------------

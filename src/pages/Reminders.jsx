@@ -1,25 +1,19 @@
-import { useState } from "react";
-import { BellOff, MessageCircle, Phone, CheckCircle2 } from "lucide-react";
+import { useEffect, useState } from "react";
+import { BellOff, MessageCircle, MessageSquareText, Phone, CheckCircle2, AlertTriangle } from "lucide-react";
 import { useStore } from "../lib/store.js";
 import { isDemo } from "../lib/db.js";
 import { fmtDate, fmtKm, reminderText, vehicleName, waLink } from "../lib/util.js";
 import { Button, Empty, Link, Plate, StatusBadge, VehiclePhoto } from "../components/ui.jsx";
 import { t, tn } from "../lib/i18n.js";
 
-// Guarda (só neste browser) quando foi enviado o último lembrete de cada veículo.
-const SENT_KEY = "carmaintrack-reminders-sent";
-function readSent() {
-  try {
-    return JSON.parse(localStorage.getItem(SENT_KEY)) || {};
-  } catch {
-    return {};
-  }
-}
+// Antes os envios ficavam só neste browser; passam para a base de dados (reminder_log).
+const OLD_SENT_KEY = "carmaintrack-reminders-sent";
 
 export default function Reminders() {
-  const { data, statuses, clientOf } = useStore();
-  const [sent, setSent] = useState(readSent);
+  const { data, statuses, clientOf, logReminder, subscription } = useStore();
+  const autoOn = data.workshop.auto_reminders && ["active", "trialing", "past_due"].includes(subscription?.addon_status);
   const [tab, setTab] = useState("pending");
+  const reminders = data.reminders || [];
 
   const due = data.vehicles
     .filter((v) => v.reminders_enabled !== false && ["overdue", "soon"].includes(statuses[v.id].status))
@@ -30,18 +24,36 @@ export default function Reminders() {
       return (sa.daysLeft ?? 9e9) - (sb.daysLeft ?? 9e9) || (sa.kmLeft ?? 9e9) - (sb.kmLeft ?? 9e9);
     });
 
-  const lastSent = (v) => sent[`${v.id}:${statuses[v.id].last?.id}`];
+  // Lembretes da revisão atual com o mesmo estado ("a vencer" ou "atrasado"):
+  // quando passa a atrasado, volta a aparecer por enviar.
+  const logsOf = (v, status) => {
+    const st = statuses[v.id];
+    return reminders.filter((r) => r.vehicle_id === v.id && r.service_id === (st.last?.id ?? null) && r.kind === st.status && r.status === status);
+  };
+  const lastSent = (v) => logsOf(v, "sent").at(-1);
   const list = due.filter((v) => (tab === "pending" ? !lastSent(v) : !!lastSent(v)));
+  const pendingCount = due.filter((v) => !lastSent(v)).length;
+
+  // Passa os envios guardados neste browser (versões anteriores) para a base de dados.
+  useEffect(() => {
+    if (isDemo) return;
+    let old;
+    try {
+      old = JSON.parse(localStorage.getItem(OLD_SENT_KEY));
+    } catch {
+      old = null;
+    }
+    if (!old) return;
+    localStorage.removeItem(OLD_SENT_KEY);
+    for (const key of Object.keys(old)) {
+      const [vehicleId, serviceId] = key.split(":");
+      const v = due.find((x) => x.id === vehicleId);
+      if (v && String(statuses[v.id].last?.id) === serviceId && !lastSent(v)) logReminder(v, statuses[v.id]).catch(() => {});
+    }
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   function markSent(v) {
-    if (isDemo) return; // a demo não guarda nada
-    const next = { ...sent, [`${v.id}:${statuses[v.id].last?.id}`]: new Date().toISOString() };
-    setSent(next);
-    try {
-      localStorage.setItem(SENT_KEY, JSON.stringify(next));
-    } catch {
-      /* ignora */
-    }
+    logReminder(v, statuses[v.id]).catch((e) => console.warn(e));
   }
 
   return (
@@ -50,10 +62,21 @@ export default function Reminders() {
         {t("Veículos com a revisão atrasada ou a menos de {km} / {days} dias.", { km: fmtKm(data.workshop.warn_km), days: data.workshop.warn_days })}{" "}
         {t("O lembrete abre o WhatsApp com a mensagem já escrita e o link do histórico.")}
       </p>
+      {autoOn ? (
+        <p className="flex items-start gap-2 rounded-xl bg-ok/10 px-3 py-2 text-sm text-ok">
+          <MessageSquareText size={16} className="mt-0.5 shrink-0" />
+          {t("Lembretes automáticos ligados: todas as manhãs os clientes com telemóvel recebem um SMS. Aqui ficam os que ainda faltam.")}
+        </p>
+      ) : (
+        <Link to="/personalizar#lembretes" className="flex items-start gap-2 rounded-xl bg-brand/10 px-3 py-2 text-sm text-brand hover:bg-brand/15">
+          <MessageSquareText size={16} className="mt-0.5 shrink-0" />
+          {t("Quer que os lembretes sigam sozinhos? Ative os lembretes automáticos por SMS.")}
+        </Link>
+      )}
       <div className="flex gap-1.5">
         {[
-          ["pending", t("Por enviar ({n})", { n: due.filter((v) => !lastSent(v)).length })],
-          ["sent", t("Enviados ({n})", { n: due.filter((v) => lastSent(v)).length })],
+          ["pending", t("Por enviar ({n})", { n: pendingCount })],
+          ["sent", t("Enviados ({n})", { n: due.length - pendingCount })],
         ].map(([id, l]) => (
           <button
             key={id}
@@ -74,7 +97,8 @@ export default function Reminders() {
           {list.map((v) => {
             const st = statuses[v.id];
             const c = clientOf(v);
-            const sentAt = lastSent(v);
+            const sent = lastSent(v);
+            const failed = !sent && logsOf(v, "failed").at(-1);
             return (
               <div key={v.id} className="card flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
                 <Link to={`/veiculos/${v.id}`} className="flex min-w-0 flex-1 items-center gap-3">
@@ -93,8 +117,20 @@ export default function Reminders() {
                       })}
                       {" · "}
                       {t("atual {km}", { km: fmtKm(v.current_km) })}
-                      {sentAt && ` · ${t("enviado a {date}", { date: fmtDate(sentAt) })}`}
                     </p>
+                    {sent && (
+                      <p className="mt-0.5 flex items-center gap-1 text-xs text-ok">
+                        {sent.channel === "sms" ? <MessageSquareText size={12} /> : <MessageCircle size={12} />}
+                        {sent.channel === "sms"
+                          ? t("SMS automático enviado a {date}", { date: fmtDate(sent.created_at) })
+                          : t("WhatsApp enviado a {date}", { date: fmtDate(sent.created_at) })}
+                      </p>
+                    )}
+                    {failed && (
+                      <p className="mt-0.5 flex items-center gap-1 text-xs text-danger">
+                        <AlertTriangle size={12} /> {t("O SMS automático não foi entregue ({date}). Envie pelo WhatsApp ou ligue.", { date: fmtDate(failed.created_at) })}
+                      </p>
+                    )}
                   </div>
                 </Link>
                 <div className="flex gap-2">

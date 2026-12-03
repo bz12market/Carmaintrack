@@ -1,9 +1,5 @@
 import { useSyncExternalStore } from "react";
-import ptBR from "../locales/pt-BR.js";
-import es from "../locales/es.js";
-import en from "../locales/en.js";
-import fr from "../locales/fr.js";
-import de from "../locales/de.js";
+import { DICTS, INTL, fill } from "./translate.js";
 
 /*
  * Traduções. O texto em português de Portugal é a própria chave:
@@ -27,9 +23,6 @@ export const LANGUAGES = [
 export const DEFAULT_LANGUAGE = "pt-PT";
 const FALLBACK_LANGUAGE = "en"; // browser numa língua que a app não tem
 
-const DICTS = { "pt-BR": ptBR, es, en, fr, de };
-// Formatação de datas e números em cada língua.
-const INTL = { "pt-PT": "pt-PT", "pt-BR": "pt-BR", es: "es-ES", en: "en-GB", fr: "fr-FR", de: "de-DE" };
 
 const STORAGE_KEY = "carmaintrack-lang";
 const isLang = (code) => LANGUAGES.some((l) => l.code === code);
@@ -96,9 +89,6 @@ function lookup(key) {
   if (current === DEFAULT_LANGUAGE) return key;
   return DICTS[current]?.[key] ?? key;
 }
-
-const fill = (text, vars) =>
-  vars ? text.replace(/\{(\w+)\}/g, (m, name) => (vars[name] == null ? m : String(vars[name]))) : text;
 
 export function t(key, vars) {
   if (key == null || key === "") return key;
