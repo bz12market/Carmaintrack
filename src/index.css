@@ -69,3 +69,22 @@ body {
     display: none !important;
   }
 }
+
+/* Botão "Subscrever" da demo: anel que pulsa suavemente à volta. */
+@keyframes cta-pulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--brand) 55%, transparent);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 10px transparent;
+  }
+}
+.cta-pulse {
+  animation: cta-pulse 2.2s ease-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cta-pulse {
+    animation: none;
+  }
+}

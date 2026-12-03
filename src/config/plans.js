@@ -8,7 +8,7 @@
 // (Sem importar i18n.js: este ficheiro também é usado pelo servidor, em api/.)
 const k = (text) => text;
 
-export const TRIAL_DAYS = 14;
+export const TRIAL_DAYS = 5;
 
 export const PLANS = [
   {

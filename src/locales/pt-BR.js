@@ -2,10 +2,6 @@
 // Só as chaves que mudam face a Portugal; as outras usam o texto da chave.
 export default {
   "Confirma que correste o supabase/schema.sql no teu projeto.": "Confirme que você executou o supabase/schema.sql no seu projeto.",
-  "Registe uma revisão": "Registre uma revisão",
-  "dados fictícios, apagados ao sair ou após {h} h · pode acrescentar {v} veículos e {s} revisões": "dados fictícios, apagados ao sair ou após {h} h · você pode acrescentar {v} veículos e {s} revisões",
-  "Repor os dados de exemplo da demonstração?": "Restaurar os dados de exemplo da demonstração?",
-  "Repor": "Restaurar",
   "Subscrever": "Assinar",
   "Mostrar/esconder guia": "Mostrar/ocultar guia",
   "Eliminar": "Excluir",
@@ -41,7 +37,6 @@ export default {
   "Já existe um veículo com a matrícula {plate}.": "Já existe um veículo com a placa {plate}.",
   "Indica o nome do cliente.": "Informe o nome do cliente.",
   "Confirme se a marca e o modelo identificados pela matrícula estão corretos.": "Confirme se a marca e o modelo identificados pela placa estão corretos.",
-  "Também pode escolher um cliente existente.": "Você também pode escolher um cliente existente.",
   "Ex.: Inês Martins": "Ex.: Ana Souza",
   "Telemóvel / WhatsApp": "Celular / WhatsApp",
   "Email (opcional)": "E-mail (opcional)",
@@ -66,10 +61,6 @@ export default {
   "Poupa {saved} por ano face ao mensal": "Economize {saved} por ano em relação ao mensal",
   "Poupe 20%": "Economize 20%",
   "Etiquetas QR para o para-brisas": "Etiquetas QR para o para-brisa",
-  "Na demonstração pode acrescentar até {n} veículos aos exemplos. Subscreva para registos ilimitados.": "Na demonstração você pode acrescentar até {n} veículos aos exemplos. Assine para cadastros ilimitados.",
-  "Na demonstração pode acrescentar até {n} clientes aos exemplos. Subscreva para registos ilimitados.": "Na demonstração você pode acrescentar até {n} clientes aos exemplos. Assine para cadastros ilimitados.",
-  "Na demonstração pode acrescentar até {n} revisões aos exemplos. Subscreva para registos ilimitados.": "Na demonstração você pode acrescentar até {n} revisões aos exemplos. Assine para cadastros ilimitados.",
-  "Na demonstração pode juntar até {n} fotografias. Subscreva para fotografias ilimitadas.": "Na demonstração você pode adicionar até {n} fotos. Assine para fotos ilimitadas.",
   "Mudança de óleo": "Troca de óleo",
   "Revisão completa: óleo e filtros, travões, suspensão e níveis verificados.": "Revisão completa: óleo e filtros, freios, suspensão e níveis verificados.",
   "Travões": "Freios",
@@ -224,4 +215,7 @@ export default {
   "Matrícula inválida (formato AA-00-AA).": "Placa inválida (formato AA-00-AA).",
   "Esta conta não tem uma subscrição paga no Stripe.": "Esta conta não tem uma assinatura paga no Stripe.",
   "Esta subscrição já tem conta. Entre com o seu email e palavra-passe.": "Esta assinatura já tem conta. Entre com o seu e-mail e senha.",
+  "A demonstração serve só para ver: não é possível guardar nem apagar.": "A demonstração é só para ver: não é possível salvar nem excluir.",
+  "Pode abrir e explorar tudo, mas na demonstração não é possível guardar nem apagar registos. Subscreva para começar a usar com os seus clientes e veículos.": "Você pode abrir e explorar tudo, mas na demonstração não é possível salvar nem excluir registros. Assine para começar a usar com os seus clientes e veículos.",
+  "Veja como se regista uma revisão": "Veja como se registra uma revisão",
 };

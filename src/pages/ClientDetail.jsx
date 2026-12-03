@@ -6,7 +6,7 @@ import { Button, Empty, Link, Plate, StatusBadge, VehiclePhoto } from "../compon
 import { k, t, tn } from "../lib/i18n.js";
 
 export default function ClientDetail({ id }) {
-  const { data, statuses, openClient, openRecord, remove } = useStore();
+  const { data, statuses, openClient, openRecord, remove, demoGuard } = useStore();
   const c = data.clients.find((x) => x.id === id);
 
   if (!c)
@@ -21,6 +21,7 @@ export default function ClientDetail({ id }) {
   const vehicles = data.vehicles.filter((v) => v.client_id === c.id).sort((a, b) => a.plate.localeCompare(b.plate));
 
   async function del() {
+    if (demoGuard()) return;
     const question = t("Eliminar o cliente {name}?", { name: c.name });
     const extra = vehicles.length
       ? tn(vehicles.length, "O veículo e o histórico ficam guardados, sem proprietário.", "Os {n} veículos e o histórico ficam guardados, sem proprietário.")
