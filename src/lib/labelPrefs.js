@@ -2,7 +2,8 @@
 // da impressora deste computador, por isso ficam no browser e não na conta.
 const KEY = "carmaintrack-label-prefs";
 // layout: desenho "auto" (conforme o tamanho), "horizontal" ou "vertical" (ver labelLayout em Label.jsx).
-const DEFAULTS = { size: "100x60", mode: "mono", paper: "roll", copies: 1, layout: "auto" };
+// brand: no topo da etiqueta, "both" (logótipo e nome), "name" ou "logo".
+const DEFAULTS = { size: "100x60", mode: "mono", paper: "roll", copies: 1, layout: "auto", brand: "both" };
 
 export function readLabelPrefs() {
   try {

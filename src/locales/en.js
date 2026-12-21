@@ -765,4 +765,9 @@ export default {
   "Guarde a imagem (\"Guardar imagem\" ou nos Ficheiros) ou envie-a diretamente para a app da impressora.": "Save the image (\"Save Image\" or to Files) or send it straight to the printer app.",
   "Na app da impressora (p.ex. NIIMBOT), crie uma etiqueta de {size}, insira a imagem e estique-a até ocupar a etiqueta toda.": "In the printer app (e.g. NIIMBOT), create a {size} label, insert the image and stretch it to fill the whole label.",
   "Imprima. A imagem já tem o tamanho exato e, se escolheu o desenho na outra orientação, já vem rodada.": "Print. The image already has the exact size and, if you chose the other orientation, it is already rotated.",
+  "No topo da etiqueta": "At the top of the label",
+  "Logótipo e nome": "Logo and name",
+  "Só o nome": "Name only",
+  "Só o logótipo": "Logo only",
+  "A oficina ainda não tem logótipo: aparece o nome.": "The workshop has no logo yet: the name is shown.",
 };

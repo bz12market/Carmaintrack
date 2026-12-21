@@ -765,4 +765,9 @@ export default {
   "Guarde a imagem (\"Guardar imagem\" ou nos Ficheiros) ou envie-a diretamente para a app da impressora.": "Speichern Sie das Bild („Bild sichern“ oder in Dateien) oder senden Sie es direkt an die Drucker-App.",
   "Na app da impressora (p.ex. NIIMBOT), crie uma etiqueta de {size}, insira a imagem e estique-a até ocupar a etiqueta toda.": "Erstellen Sie in der Drucker-App (z. B. NIIMBOT) ein Etikett mit {size}, fügen Sie das Bild ein und ziehen Sie es auf die ganze Etikettenfläche.",
   "Imprima. A imagem já tem o tamanho exato e, se escolheu o desenho na outra orientação, já vem rodada.": "Drucken. Das Bild hat bereits die genaue Größe und ist, falls Sie die andere Ausrichtung gewählt haben, schon gedreht.",
+  "No topo da etiqueta": "Oben auf dem Etikett",
+  "Logótipo e nome": "Logo und Name",
+  "Só o nome": "Nur Name",
+  "Só o logótipo": "Nur Logo",
+  "A oficina ainda não tem logótipo: aparece o nome.": "Die Werkstatt hat noch kein Logo: Es wird der Name angezeigt.",
 };

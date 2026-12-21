@@ -218,6 +218,26 @@ export default function Cards() {
                 {t("+ Criar um tamanho personalizado")}
               </Link>
             </div>
+            <div>
+              <span className="label">{t("No topo da etiqueta")}</span>
+              <Choice
+                value={prefs.brand || "both"}
+                onChange={(brand) => setPrefs({ brand })}
+                options={[
+                  ["both", t("Logótipo e nome")],
+                  ["name", t("Só o nome")],
+                  ["logo", t("Só o logótipo")],
+                ]}
+              />
+              {prefs.brand === "logo" && !data.workshop.logo_url && (
+                <p className="mt-1 text-xs text-warn">
+                  {t("A oficina ainda não tem logótipo: aparece o nome.")}{" "}
+                  <Link to="/personalizar" className="font-medium text-brand hover:underline">
+                    {t("Carregar logótipo")}
+                  </Link>
+                </p>
+              )}
+            </div>
             {!square && (
               <div>
                 <span className="label">{t("Desenho da etiqueta")}</span>
@@ -400,11 +420,11 @@ export default function Cards() {
             )}
             <div className="flex flex-wrap items-start gap-4 overflow-x-auto rounded-2xl bg-[#e2e8f0] p-4">
               {chosen.map((v) => (
-                <Label key={v.id} vehicle={v} workshop={data.workshop} status={statuses[v.id]} size={design} mode={prefs.mode} />
+                <Label key={v.id} vehicle={v} workshop={data.workshop} status={statuses[v.id]} size={design} mode={prefs.mode} brand={prefs.brand} />
               ))}
               {rotate && chosen[0] && (
                 <div className="ml-auto flex flex-col items-center gap-1 opacity-80">
-                  <PrintedLabel vehicle={chosen[0]} workshop={data.workshop} status={statuses[chosen[0].id]} size={size} layout={prefs.layout} mode={prefs.mode} />
+                  <PrintedLabel vehicle={chosen[0]} workshop={data.workshop} status={statuses[chosen[0].id]} size={size} layout={prefs.layout} mode={prefs.mode} brand={prefs.brand} />
                   <span className="text-[11px] text-slate-600">{t("Na impressora ({size})", { size: size.name })}</span>
                 </div>
               )}
@@ -416,7 +436,7 @@ export default function Cards() {
       {/* Só aparece na impressão */}
       <div className="print-sheet hidden print:block">
         {toPrint.map(({ v, key }) => (
-          <PrintedLabel key={key} vehicle={v} workshop={data.workshop} status={statuses[v.id]} size={size} layout={prefs.layout} mode={prefs.mode} />
+          <PrintedLabel key={key} vehicle={v} workshop={data.workshop} status={statuses[v.id]} size={size} layout={prefs.layout} mode={prefs.mode} brand={prefs.brand} />
         ))}
       </div>
 
@@ -425,7 +445,7 @@ export default function Cards() {
         <div ref={directRef} aria-hidden="true" className="print:hidden" style={{ position: "fixed", left: -10000, top: 0 }}>
           {chosen.map((v) => (
             <div key={v.id} style={{ marginBottom: 8 }}>
-              <Label vehicle={v} workshop={data.workshop} status={statuses[v.id]} size={design} mode={prefs.mode} />
+              <Label vehicle={v} workshop={data.workshop} status={statuses[v.id]} size={design} mode={prefs.mode} brand={prefs.brand} />
             </div>
           ))}
         </div>

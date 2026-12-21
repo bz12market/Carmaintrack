@@ -193,11 +193,59 @@ function LogoMark({ workshop, mono, size }) {
 }
 
 /**
+ * Identificação da oficina no topo da etiqueta.
+ * brand: "both" (logótipo e nome), "name" (só o nome) ou "logo" (só o
+ * logótipo, maior). Sem logótipo carregado, "logo" mostra o nome.
+ */
+function Brand({ workshop, brand = "both", mono, u, compact, sub, nameSize, logoMax, center }) {
+  const logo = workshop.logo_url;
+  if (brand === "logo" && logo)
+    return (
+      <div className="flex w-full min-w-0" style={{ justifyContent: center ? "center" : "flex-start" }}>
+        <img
+          className="label-logo"
+          src={logo}
+          alt={workshop.name}
+          style={{
+            height: mm(logoMax.h),
+            width: "auto",
+            maxWidth: mm(logoMax.w),
+            objectFit: "contain",
+            objectPosition: center ? "center" : "left center",
+            filter: mono ? "grayscale(1) contrast(1.4)" : "none",
+          }}
+        />
+      </div>
+    );
+  // Nas etiquetas pequenas, o logótipo (se houver) fica do tamanho do texto.
+  const mark = brand === "name" ? null : !compact ? (
+    <LogoMark workshop={workshop} mono={mono} size={7 * u} />
+  ) : logo ? (
+    <LogoMark workshop={workshop} mono={mono} size={nameSize * 1.9} />
+  ) : null;
+  return (
+    <div className="flex w-full min-w-0 items-center" style={{ gap: mm(1.5 * u), justifyContent: center ? "center" : "flex-start" }}>
+      {mark}
+      <div className="min-w-0 text-left leading-tight">
+        <p className="truncate font-extrabold uppercase" style={{ fontSize: mm(nameSize) }}>
+          {workshop.name}
+        </p>
+        {!compact && (
+          <p className="truncate" style={{ fontSize: mm(2 * u), color: sub }}>
+            {workshop.tagline || t("Histórico digital de revisões")}
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/**
  * Etiqueta vertical (mais alta do que larga): marca no topo, matrícula,
  * QR centrado e próxima revisão em baixo. Medidas escaladas pela largura
  * (design base de 60×100 mm).
  */
-function VerticalLabel({ vehicle, workshop, status, size, mode = "color", qrUrl }) {
+function VerticalLabel({ vehicle, workshop, status, size, mode = "color", qrUrl, brand }) {
   const qr = useQr(qrUrl || portalUrl(vehicle.public_token));
   const { w, h } = size;
   const mono = mode === "mono";
@@ -221,19 +269,17 @@ function VerticalLabel({ vehicle, workshop, status, size, mode = "color", qrUrl 
         className="flex min-h-0 flex-1 flex-col items-center justify-between text-center"
         style={{ padding: mm(pad), paddingTop: mm(pad + 1.2 * u) }}
       >
-        <div className="flex w-full min-w-0 items-center justify-center" style={{ gap: mm(1.5 * u) }}>
-          {!compact && <LogoMark workshop={workshop} mono={mono} size={7 * u} />}
-          <div className="min-w-0 text-left leading-tight">
-            <p className="truncate font-extrabold uppercase" style={{ fontSize: mm(Math.max(2.2, 2.9 * u)) }}>
-              {workshop.name}
-            </p>
-            {!compact && (
-              <p className="truncate" style={{ fontSize: mm(2 * u), color: sub }}>
-                {workshop.tagline || t("Histórico digital de revisões")}
-              </p>
-            )}
-          </div>
-        </div>
+        <Brand
+          workshop={workshop}
+          brand={brand}
+          mono={mono}
+          u={u}
+          compact={compact}
+          sub={sub}
+          nameSize={Math.max(2.2, 2.9 * u)}
+          logoMax={{ w: inner, h: compact ? Math.min(h * 0.14, inner * 0.5) : 11 * u }}
+          center
+        />
 
         <div className="w-full min-w-0">
           <p className="leading-none font-black whitespace-nowrap" style={{ fontSize: mm(plateSize), letterSpacing: "0.02em" }}>
@@ -279,7 +325,7 @@ function VerticalLabel({ vehicle, workshop, status, size, mode = "color", qrUrl 
 }
 
 /** Etiqueta horizontal: texto à esquerda e QR à direita. */
-function HorizontalLabel({ vehicle, workshop, status, size, mode = "color", qrUrl }) {
+function HorizontalLabel({ vehicle, workshop, status, size, mode = "color", qrUrl, brand }) {
   const qr = useQr(qrUrl || portalUrl(vehicle.public_token));
   const { w, h } = size;
   const mono = mode === "mono";
@@ -310,19 +356,16 @@ function HorizontalLabel({ vehicle, workshop, status, size, mode = "color", qrUr
         className="label-text flex min-w-0 flex-1 flex-col justify-between"
         style={{ padding: mm(pad), paddingTop: mm(pad + 1.2 * u) }}
       >
-        <div className="flex min-w-0 items-center" style={{ gap: mm(1.5 * u) }}>
-          {!compact && <LogoMark workshop={workshop} mono={mono} size={7 * u} />}
-          <div className="min-w-0 leading-tight">
-            <p className="truncate font-extrabold uppercase" style={{ fontSize: mm(Math.max(2.4, 2.9 * u)) }}>
-              {workshop.name}
-            </p>
-            {!compact && (
-              <p className="truncate" style={{ fontSize: mm(2 * u), color: sub }}>
-                {workshop.tagline || t("Histórico digital de revisões")}
-              </p>
-            )}
-          </div>
-        </div>
+        <Brand
+          workshop={workshop}
+          brand={brand}
+          mono={mono}
+          u={u}
+          compact={compact}
+          sub={sub}
+          nameSize={Math.max(2.4, 2.9 * u)}
+          logoMax={{ w: textW, h: compact ? h * 0.2 : 10 * u }}
+        />
 
         <div className="min-w-0">
           <p
