@@ -221,12 +221,11 @@ export default function Cards() {
             <div>
               <span className="label">{t("No topo da etiqueta")}</span>
               <Choice
-                value={prefs.brand || "both"}
+                value={prefs.brand}
                 onChange={(brand) => setPrefs({ brand })}
                 options={[
-                  ["both", t("Logótipo e nome")],
-                  ["name", t("Só o nome")],
-                  ["logo", t("Só o logótipo")],
+                  ["name", t("Nome da oficina")],
+                  ["logo", t("Logótipo")],
                 ]}
               />
               {prefs.brand === "logo" && !data.workshop.logo_url && (
