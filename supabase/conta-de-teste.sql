@@ -1,5 +1,7 @@
 -- CONTA DE TESTE (acesso completo, sem pagar no Stripe)
 --
+-- 0) Antes de tudo, corre o supabase/schema.sql mais recente no SQL Editor
+--    (todo o ficheiro). Sem isso, este script avisa e não faz nada.
 -- 1) Supabase → Authentication → Users → "Add user" → "Create new user":
 --    escreve o email e a palavra-passe e deixa "Auto Confirm User" ligado.
 -- 2) Muda o email na linha marcada abaixo e corre este script no SQL Editor.
@@ -17,6 +19,14 @@ declare
   v_email text := 'o-teu-email@exemplo.pt'; -- <<< MUDA AQUI
   v_id uuid;
 begin
+  -- A base de dados tem de estar atualizada (colunas do extra, equipa, etc.).
+  if not exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'subscriptions' and column_name = 'addon_status'
+  ) or to_regclass('public.workshop_members') is null or to_regprocedure('public.my_subscription()') is null then
+    raise exception 'A base de dados ainda não está atualizada. Corre primeiro o ficheiro supabase/schema.sql (todo) no SQL Editor e depois este script outra vez.';
+  end if;
+
   select id into v_id from auth.users where lower(email) = lower(trim(v_email));
   if v_id is null then
     raise exception 'Não há nenhum utilizador com o email %. Cria-o primeiro em Authentication → Users → Add user.', v_email;
