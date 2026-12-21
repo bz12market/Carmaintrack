@@ -165,28 +165,107 @@ function frameStyle({ w, h, mono, u }) {
   };
 }
 
+// Logótipos sem as margens vazias (transparentes ou brancas) à volta do
+// desenho: muitos logótipos vêm num quadrado com bastante margem, que na
+// etiqueta o deixava pequeno. Guardado por URL.
+const trimmed = new Map();
+
+function trimLogo(url) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    if (!url.startsWith("data:")) img.crossOrigin = "anonymous";
+    img.onerror = () => resolve(url);
+    img.onload = () => {
+      try {
+        const { naturalWidth: w, naturalHeight: h } = img;
+        const c = document.createElement("canvas");
+        c.width = w;
+        c.height = h;
+        const ctx = c.getContext("2d");
+        ctx.drawImage(img, 0, 0);
+        const d = ctx.getImageData(0, 0, w, h).data;
+        let x0 = w, y0 = h, x1 = -1, y1 = -1;
+        for (let y = 0; y < h; y++)
+          for (let x = 0; x < w; x++) {
+            const i = (y * w + x) * 4;
+            const empty = d[i + 3] < 24 || (d[i] > 235 && d[i + 1] > 235 && d[i + 2] > 235);
+            if (empty) continue;
+            if (x < x0) x0 = x;
+            if (x > x1) x1 = x;
+            if (y < y0) y0 = y;
+            if (y > y1) y1 = y;
+          }
+        // Vazio ou já sem margens: fica como está.
+        if (x1 < 0 || (x0 <= 1 && y0 <= 1 && x1 >= w - 2 && y1 >= h - 2))
+          return resolve(url);
+        const out = document.createElement("canvas");
+        out.width = x1 - x0 + 1;
+        out.height = y1 - y0 + 1;
+        out
+          .getContext("2d")
+          .drawImage(
+            c,
+            x0,
+            y0,
+            out.width,
+            out.height,
+            0,
+            0,
+            out.width,
+            out.height,
+          );
+        resolve(out.toDataURL("image/png"));
+      } catch {
+        resolve(url); // imagem de outro domínio sem CORS: não dá para ler
+      }
+    };
+    img.src = url;
+  });
+}
+
+function useTrimmedLogo(url) {
+  const [src, setSrc] = useState(() => (url ? trimmed.get(url) : undefined));
+  useEffect(() => {
+    if (!url) return;
+    if (trimmed.has(url)) return setSrc(trimmed.get(url));
+    let alive = true;
+    trimLogo(url).then((r) => {
+      trimmed.set(url, r);
+      if (alive) setSrc(r);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [url]);
+  return url ? src : undefined;
+}
+
 /**
  * Identificação da oficina no topo da etiqueta: só o nome ("name") ou só o
  * logótipo ("logo"). Sem logótipo carregado, "logo" mostra o nome.
  */
 function Brand({ workshop, brand = "name", mono, u, compact, sub, nameSize, logoMax, center }) {
   const logo = workshop.logo_url;
+  const src = useTrimmedLogo(brand === "logo" ? logo : "");
   if (brand === "logo" && logo)
     // Ocupa todo o espaço livre do topo (flex), entre um mínimo e um máximo.
     return (
-      <div className="flex w-full min-w-0" style={{ flex: "1 1 0", minHeight: mm(logoMax.min), maxHeight: mm(logoMax.max) }}>
-        <img
-          className="label-logo"
-          src={logo}
-          alt={workshop.name}
-          style={{
-            width: "100%",
-            height: "100%",
-            objectFit: "contain",
-            objectPosition: center ? "center" : "left center",
-            filter: mono ? "grayscale(1) contrast(1.4)" : "none",
-          }}
-        />
+      <div className="label-logo-box flex w-full min-w-0" style={{ flex: "1 1 0", minHeight: mm(logoMax.min), maxHeight: mm(logoMax.max) }}>
+        {/* Enquanto as margens são cortadas (instantes), fica o espaço reservado. */}
+        {src && (
+          <img
+            className="label-logo"
+            src={src}
+            alt={workshop.name}
+            style={{
+              width: "100%",
+              height: "100%",
+              objectFit: "contain",
+              objectPosition: center ? "center" : "left center",
+              filter: mono ? "grayscale(1) contrast(1.4)" : "none",
+            }}
+          />
+        )}
       </div>
     );
   return (

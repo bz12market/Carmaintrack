@@ -184,11 +184,15 @@ export async function waitForLabels(container, timeout = 4000) {
   const start = Date.now();
   while (Date.now() - start < timeout) {
     const labels = [...container.querySelectorAll(".carmaintrack-label")];
+    // Prontas quando o QR e o logótipo (já sem margens) estão carregados.
     const ready =
       labels.length > 0 &&
       labels.every((l) => {
         const img = l.querySelector('img[alt="QR"]');
-        return img && img.complete && img.naturalWidth > 0;
+        const logoBox = l.querySelector(".label-logo-box");
+        const logo = logoBox && logoBox.querySelector("img");
+        const ok = (i) => i && i.complete && i.naturalWidth > 0;
+        return ok(img) && (!logoBox || ok(logo));
       });
     if (ready) return labels;
     await new Promise((r) => setTimeout(r, 50));
