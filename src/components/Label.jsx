@@ -172,16 +172,16 @@ function frameStyle({ w, h, mono, u }) {
 function Brand({ workshop, brand = "name", mono, u, compact, sub, nameSize, logoMax, center }) {
   const logo = workshop.logo_url;
   if (brand === "logo" && logo)
+    // Ocupa todo o espaço livre do topo (flex), entre um mínimo e um máximo.
     return (
-      <div className="flex w-full min-w-0" style={{ justifyContent: center ? "center" : "flex-start" }}>
+      <div className="flex w-full min-w-0" style={{ flex: "1 1 0", minHeight: mm(logoMax.min), maxHeight: mm(logoMax.max) }}>
         <img
           className="label-logo"
           src={logo}
           alt={workshop.name}
           style={{
-            height: mm(logoMax.h),
-            width: "auto",
-            maxWidth: mm(logoMax.w),
+            width: "100%",
+            height: "100%",
             objectFit: "contain",
             objectPosition: center ? "center" : "left center",
             filter: mono ? "grayscale(1) contrast(1.4)" : "none",
@@ -218,8 +218,10 @@ function VerticalLabel({ vehicle, workshop, status, size, mode = "color", qrUrl,
   const pad = Math.max(2, 3.5 * u);
   const inner = w - pad * 2;
   const plateSize = Math.min(9 * u, inner / (Math.max(vehicle.plate.length, 6) * 0.72));
-  // O QR ocupa a largura útil, sem passar de ~45% da altura.
-  const qrBox = Math.min(inner, h * 0.45);
+  // O QR ocupa a largura útil, sem passar de ~45% da altura (~38% com o
+  // logótipo, para ele poder ser maior; continua com ≥ 15 mm nas pequenas).
+  const withLogo = brand === "logo" && !!workshop.logo_url;
+  const qrBox = Math.min(inner, h * (withLogo ? 0.38 : 0.45));
   const qrPad = 2 * u;
   const qrImg = qrBox - qrPad * 2;
   const sub = mono ? "#000" : "rgba(255,255,255,.75)";
@@ -240,7 +242,7 @@ function VerticalLabel({ vehicle, workshop, status, size, mode = "color", qrUrl,
           compact={compact}
           sub={sub}
           nameSize={Math.max(2.2, 2.9 * u)}
-          logoMax={{ w: inner, h: compact ? Math.min(h * 0.14, inner * 0.5) : 11 * u }}
+          logoMax={{ min: compact ? h * 0.2 : 11 * u, max: h * 0.32 }}
           center
         />
 
@@ -327,7 +329,7 @@ function HorizontalLabel({ vehicle, workshop, status, size, mode = "color", qrUr
           compact={compact}
           sub={sub}
           nameSize={Math.max(2.4, 2.9 * u)}
-          logoMax={{ w: textW, h: compact ? h * 0.2 : 10 * u }}
+          logoMax={{ min: compact ? h * 0.2 : 10 * u, max: h * 0.5 }}
         />
 
         <div className="min-w-0">
