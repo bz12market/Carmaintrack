@@ -1,14 +1,22 @@
 import { useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
-import { Printer, Download, Search, Info, Check, AlertTriangle, Loader2, RotateCw } from "lucide-react";
+import { Printer, Download, Search, Info, Check, AlertTriangle, Loader2, RotateCw, ImageDown, Share2, Smartphone, X } from "lucide-react";
 import { useStore } from "../lib/store.js";
 import { portalUrl, vehicleName } from "../lib/util.js";
 import { Empty, Link, Plate } from "../components/ui.jsx";
 import Label, { PrintedLabel, allSizes, isVertical, labelLayout } from "../components/Label.jsx";
 import { readLabelPrefs, saveLabelPrefs } from "../lib/labelPrefs.js";
-import { directPrintReady, printLabelsDirect, readPrintPrefs, waitForLabels } from "../lib/directPrint.js";
+import { directPrintReady, labelsToImages, printLabelsDirect, readPrintPrefs, waitForLabels } from "../lib/directPrint.js";
 import { t, tn } from "../lib/i18n.js";
 
+
+// Telemóveis e tablets: o browser só imprime em impressoras de rede/AirPrint,
+// não nas impressoras de etiquetas Bluetooth (Niimbot, Phomemo, ...).
+const isMobile = () =>
+  typeof navigator !== "undefined" &&
+  (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1));
+
+const b64ToFile = (b64, name) => new File([Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))], name, { type: "image/png" });
 
 function Choice({ value, onChange, options }) {
   return (
@@ -71,6 +79,40 @@ export default function Cards() {
       n.has(id) ? n.delete(id) : n.add(id);
       return n;
     });
+
+  // Imagens das etiquetas (PNG com o tamanho exato), para imprimir pela app da
+  // impressora (Niimbot e similares). Em dois passos: o iPhone só deixa abrir a
+  // folha "Partilhar" logo a seguir a um toque, não depois de gerar as imagens.
+  const [images, setImages] = useState(null); // [{ file, url }]
+  const mobile = isMobile();
+
+  async function makeImages() {
+    setPrinting({ busy: true });
+    try {
+      const nodes = await waitForLabels(directRef.current);
+      const data64 = await labelsToImages(nodes, readPrintPrefs().dpi || 203, rotate);
+      images?.forEach((im) => URL.revokeObjectURL(im.url));
+      setImages(
+        data64.map((b64, i) => {
+          const file = b64ToFile(b64, `etiqueta-${chosen[i].plate}-${size.w}x${size.h}.png`);
+          return { file, url: URL.createObjectURL(file) };
+        })
+      );
+      setPrinting(null);
+    } catch (err) {
+      setPrinting({ error: err.message || String(err) });
+    }
+  }
+
+  async function shareImages() {
+    const files = images.map((im) => im.file);
+    try {
+      await navigator.share({ files });
+    } catch (err) {
+      if (err.name !== "AbortError") setPrinting({ error: err.message || String(err) });
+    }
+  }
+  const canShare = !!images && typeof navigator !== "undefined" && !!navigator.canShare?.({ files: images.map((im) => im.file) });
 
   async function print() {
     if (!direct) return window.print();
@@ -233,7 +275,68 @@ export default function Cards() {
             {printing?.busy ? <Loader2 size={16} className="animate-spin" /> : <Printer size={16} />}{" "}
             {toPrint.length ? tn(toPrint.length, "Imprimir {n} etiqueta", "Imprimir {n} etiquetas") : t("Imprimir etiquetas")}
           </button>
+          <button
+            type="button"
+            onClick={makeImages}
+            disabled={chosen.length === 0 || printing?.busy}
+            className={`inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold disabled:opacity-50 ${
+              mobile ? "order-first bg-brand text-on-brand sm:order-none" : "border border-line bg-ink/5 text-ink-2 hover:bg-ink/10"
+            }`}
+          >
+            <ImageDown size={16} /> {t("Imagem para a app da impressora")}
+          </button>
         </div>
+        {mobile && (
+          <p className="flex gap-2 rounded-xl bg-info/10 p-3 text-xs text-info">
+            <Smartphone size={16} className="shrink-0" />
+            {t("No telemóvel, o browser só imprime em impressoras Wi-Fi/AirPrint. Impressoras de etiquetas Bluetooth (Niimbot, Phomemo, ...) imprimem pela app da marca: toque em \"Imagem para a app da impressora\", guarde a imagem e abra-a nessa app.")}
+          </p>
+        )}
+        {images && (
+          <div className="card space-y-3 p-4">
+            <div className="flex items-start gap-2">
+              <p className="flex-1 text-sm font-semibold text-ink">
+                {tn(images.length, "Imagem pronta ({size})", "{n} imagens prontas ({size})", { size: size.name })}
+              </p>
+              <button type="button" onClick={() => setImages(null)} className="rounded-lg p-1 text-muted hover:bg-ink/10" aria-label={t("Fechar")}>
+                <X size={16} />
+              </button>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              {images.map((im) => (
+                <a key={im.url} href={im.url} download={im.file.name} className="block rounded-lg border border-line bg-white p-1" title={im.file.name}>
+                  <img src={im.url} alt={im.file.name} style={{ width: `${size.w}mm`, height: `${size.h}mm` }} />
+                </a>
+              ))}
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {canShare && (
+                <button
+                  type="button"
+                  onClick={shareImages}
+                  className="inline-flex items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-on-brand"
+                >
+                  <Share2 size={16} /> {t("Partilhar / Guardar imagem")}
+                </button>
+              )}
+              {images.map((im) => (
+                <a
+                  key={im.url}
+                  href={im.url}
+                  download={im.file.name}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-line px-3 py-2 text-xs font-semibold text-ink-2 hover:bg-ink/5"
+                >
+                  <Download size={14} /> {im.file.name}
+                </a>
+              ))}
+            </div>
+            <ol className="list-decimal space-y-1 pl-5 text-xs text-muted">
+              <li>{t("Guarde a imagem (\"Guardar imagem\" ou nos Ficheiros) ou envie-a diretamente para a app da impressora.")}</li>
+              <li>{t("Na app da impressora (p.ex. NIIMBOT), crie uma etiqueta de {size}, insira a imagem e estique-a até ocupar a etiqueta toda.", { size: size.name })}</li>
+              <li>{t("Imprima. A imagem já tem o tamanho exato e, se escolheu o desenho na outra orientação, já vem rodada.")}</li>
+            </ol>
+          </div>
+        )}
         <p className="-mt-2 text-xs text-muted">
           {direct ? (
             <>
@@ -317,8 +420,8 @@ export default function Cards() {
         ))}
       </div>
 
-      {/* Etiquetas fora do ecrã, convertidas em imagem para a impressão direta (uma por veículo). */}
-      {direct && (
+      {/* Etiquetas fora do ecrã, convertidas em imagem para a impressão direta e para as imagens (uma por veículo). */}
+      {chosen.length > 0 && (
         <div ref={directRef} aria-hidden="true" className="print:hidden" style={{ position: "fixed", left: -10000, top: 0 }}>
           {chosen.map((v) => (
             <div key={v.id} style={{ marginBottom: 8 }}>

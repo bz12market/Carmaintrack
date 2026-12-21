@@ -134,6 +134,11 @@ Para desligar um plano, muda `enabled` para `false`.
     desenhada em 30×50 mm e sai rodada 90°. Depois de colada, fica na
     orientação escolhida. Funciona na janela de impressão, na folha A4 e na
     impressão direta.
+  - **Imagem para a app da impressora**: gera um PNG com o tamanho exato
+    da etiqueta (já rodado, se for o caso) para imprimir pela app da marca.
+    É o caminho no telemóvel e com impressoras Bluetooth (Niimbot B1/B21,
+    Phomemo...), que o browser não vê. No iPhone abre a folha "Partilhar"
+    (Guardar imagem, Ficheiros ou a app da impressora).
   - **Cópias** por veículo, e descarregar só o QR em PNG.
 
   Todas as etiquetas mostram os **quilómetros e a data** da próxima revisão
