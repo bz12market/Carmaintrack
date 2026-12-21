@@ -282,8 +282,10 @@ alter table feedback enable row level security;
 -- A equipa lê e altera a oficina; só o dono a cria (uma vez) ou apaga.
 drop policy if exists workshops_owner on workshops;
 drop policy if exists workshops_team_read on workshops;
+-- (owner_id = auth.uid(): o dono vê a oficina que acabou de criar, no mesmo
+-- pedido em que a cria, antes de my_workshop_id() a conhecer.)
 create policy workshops_team_read on workshops for select
-  using (id = my_workshop_id() and has_active_subscription());
+  using ((id = my_workshop_id() or owner_id = auth.uid()) and has_active_subscription());
 drop policy if exists workshops_team_update on workshops;
 create policy workshops_team_update on workshops for update
   using (id = my_workshop_id() and has_active_subscription())

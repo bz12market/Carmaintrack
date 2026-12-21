@@ -748,4 +748,13 @@ export default {
   "As suas mensagens": "Ihre Nachrichten",
   "A mensagem é demasiado longa (máximo 5000 caracteres).": "Die Nachricht ist zu lang (maximal 5000 Zeichen).",
   "Já enviou muitas mensagens hoje. Tente de novo amanhã.": "Sie haben heute schon viele Nachrichten gesendet. Bitte versuchen Sie es morgen erneut.",
+  "Desenho da etiqueta": "Etikettenlayout",
+  "Automático (vertical)": "Automatisch (hochkant)",
+  "Automático (horizontal)": "Automatisch (quer)",
+  "Horizontal": "Quer",
+  "Vertical": "Hochkant",
+  "A etiqueta é desenhada em {design} e sai rodada 90° no rolo de {size}. Depois de colada, fica na orientação escolhida.": "Das Etikett wird in {design} gestaltet und um 90° gedreht auf die Rolle mit {size} gedruckt. Aufgeklebt hat es die gewählte Ausrichtung.",
+  "Escolha o tamanho tal como a etiqueta está na impressora. Para ficar na outra orientação, escolha aqui Horizontal ou Vertical: a impressora roda o desenho.": "Wählen Sie die Größe so, wie das Etikett im Drucker liegt. Für die andere Ausrichtung wählen Sie hier Quer oder Hochkant: Der Drucker dreht das Motiv.",
+  "Assim fica depois de colada. Na impressora sai rodada 90° (à direita).": "So sieht es aufgeklebt aus. Im Drucker kommt es um 90° gedreht heraus (rechts).",
+  "Na impressora ({size})": "Im Drucker ({size})",
 };

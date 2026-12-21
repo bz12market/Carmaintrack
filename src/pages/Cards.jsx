@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
-import { Printer, Download, Search, Info, Check, AlertTriangle, Loader2 } from "lucide-react";
+import { Printer, Download, Search, Info, Check, AlertTriangle, Loader2, RotateCw } from "lucide-react";
 import { useStore } from "../lib/store.js";
 import { portalUrl, vehicleName } from "../lib/util.js";
 import { Empty, Link, Plate } from "../components/ui.jsx";
-import Label, { allSizes, isVertical } from "../components/Label.jsx";
+import Label, { PrintedLabel, allSizes, isVertical, labelLayout } from "../components/Label.jsx";
 import { readLabelPrefs, saveLabelPrefs } from "../lib/labelPrefs.js";
 import { directPrintReady, printLabelsDirect, readPrintPrefs, waitForLabels } from "../lib/directPrint.js";
 import { t, tn } from "../lib/i18n.js";
@@ -47,7 +47,10 @@ export default function Cards() {
   };
 
   const sizes = allSizes(data.workshop);
+  // size: a etiqueta como está no rolo; design: o desenho (rodado se a orientação escolhida for a outra).
   const size = sizes.find((s) => s.id === prefs.size) || sizes[0];
+  const { rotate, design } = labelLayout(size, prefs.layout);
+  const square = size.w === size.h;
   const needle = q.trim().toLowerCase().replace(/-/g, "");
   const list = [...data.vehicles]
     .sort((a, b) => a.plate.localeCompare(b.plate))
@@ -74,7 +77,7 @@ export default function Cards() {
     setPrinting({ busy: true });
     try {
       const nodes = await waitForLabels(directRef.current);
-      const { printer, count } = await printLabelsDirect(nodes, { size, mode: prefs.mode, copies });
+      const { printer, count } = await printLabelsDirect(nodes, { size, mode: prefs.mode, copies, rotate });
       setPrinting({ ok: tn(count, "{n} etiqueta enviada para {printer}.", "{n} etiquetas enviadas para {printer}.", { printer }) });
     } catch (err) {
       setPrinting({ error: err.message || String(err) });
@@ -108,11 +111,12 @@ export default function Cards() {
   const pageCss =
     prefs.paper === "roll"
       ? `@page { size: ${size.w}mm ${size.h}mm; margin: 0; }
-         .print-sheet .carmaintrack-label { break-after: page; page-break-after: always; border-radius: 0 !important; }
-         .print-sheet .carmaintrack-label:last-child { break-after: auto; page-break-after: auto; }`
+         .print-sheet > * { break-after: page; page-break-after: always; }
+         .print-sheet > *:last-child { break-after: auto; page-break-after: auto; }
+         .print-sheet .carmaintrack-label { border-radius: 0 !important; }`
       : `@page { size: A4; margin: 8mm; }
          .print-sheet { display: flex !important; flex-wrap: wrap; gap: 3mm; }
-         .print-sheet .carmaintrack-label { break-inside: avoid; }`;
+         .print-sheet > * { break-inside: avoid; }`;
 
   return (
     <div className="space-y-6">
@@ -172,6 +176,28 @@ export default function Cards() {
                 {t("+ Criar um tamanho personalizado")}
               </Link>
             </div>
+            {!square && (
+              <div>
+                <span className="label">{t("Desenho da etiqueta")}</span>
+                <Choice
+                  value={prefs.layout || "auto"}
+                  onChange={(layout) => setPrefs({ layout })}
+                  options={[
+                    ["auto", isVertical(size) ? t("Automático (vertical)") : t("Automático (horizontal)")],
+                    ["horizontal", t("Horizontal")],
+                    ["vertical", t("Vertical")],
+                  ]}
+                />
+                <p className="mt-1 text-xs text-subtle">
+                  {rotate
+                    ? t("A etiqueta é desenhada em {design} e sai rodada 90° no rolo de {size}. Depois de colada, fica na orientação escolhida.", {
+                        design: design.name,
+                        size: size.name,
+                      })
+                    : t("Escolha o tamanho tal como a etiqueta está na impressora. Para ficar na outra orientação, escolha aqui Horizontal ou Vertical: a impressora roda o desenho.")}
+                </p>
+              </div>
+            )}
             <div>
               <span className="label">{t("Cópias por veículo")}</span>
               <input
@@ -264,10 +290,21 @@ export default function Cards() {
         {chosen.length > 0 && (
           <div>
             <h2 className="mb-3 text-sm font-bold tracking-wide text-muted uppercase">{t("Pré-visualização (tamanho real)")}</h2>
-            <div className="flex flex-wrap gap-4 overflow-x-auto rounded-2xl bg-[#e2e8f0] p-4">
+            {rotate && (
+              <p className="mb-2 flex items-center gap-1.5 text-xs text-muted">
+                <RotateCw size={14} /> {t("Assim fica depois de colada. Na impressora sai rodada 90° (à direita).")}
+              </p>
+            )}
+            <div className="flex flex-wrap items-start gap-4 overflow-x-auto rounded-2xl bg-[#e2e8f0] p-4">
               {chosen.map((v) => (
-                <Label key={v.id} vehicle={v} workshop={data.workshop} status={statuses[v.id]} size={size} mode={prefs.mode} />
+                <Label key={v.id} vehicle={v} workshop={data.workshop} status={statuses[v.id]} size={design} mode={prefs.mode} />
               ))}
+              {rotate && chosen[0] && (
+                <div className="ml-auto flex flex-col items-center gap-1 opacity-80">
+                  <PrintedLabel vehicle={chosen[0]} workshop={data.workshop} status={statuses[chosen[0].id]} size={size} layout={prefs.layout} mode={prefs.mode} />
+                  <span className="text-[11px] text-slate-600">{t("Na impressora ({size})", { size: size.name })}</span>
+                </div>
+              )}
             </div>
           </div>
         )}
@@ -276,7 +313,7 @@ export default function Cards() {
       {/* Só aparece na impressão */}
       <div className="print-sheet hidden print:block">
         {toPrint.map(({ v, key }) => (
-          <Label key={key} vehicle={v} workshop={data.workshop} status={statuses[v.id]} size={size} mode={prefs.mode} />
+          <PrintedLabel key={key} vehicle={v} workshop={data.workshop} status={statuses[v.id]} size={size} layout={prefs.layout} mode={prefs.mode} />
         ))}
       </div>
 
@@ -285,7 +322,7 @@ export default function Cards() {
         <div ref={directRef} aria-hidden="true" className="print:hidden" style={{ position: "fixed", left: -10000, top: 0 }}>
           {chosen.map((v) => (
             <div key={v.id} style={{ marginBottom: 8 }}>
-              <Label vehicle={v} workshop={data.workshop} status={statuses[v.id]} size={size} mode={prefs.mode} />
+              <Label vehicle={v} workshop={data.workshop} status={statuses[v.id]} size={design} mode={prefs.mode} />
             </div>
           ))}
         </div>

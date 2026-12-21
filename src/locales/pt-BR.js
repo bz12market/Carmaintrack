@@ -284,4 +284,7 @@ export default {
   "Prefere email? Escreva para": "Prefere e-mail? Escreva para",
   "As suas mensagens": "Suas mensagens",
   "Já enviou muitas mensagens hoje. Tente de novo amanhã.": "Você já enviou muitas mensagens hoje. Tente de novo amanhã.",
+  "Assim fica depois de colada. Na impressora sai rodada 90° (à direita).": "Assim fica depois de colada. Na impressora sai girada 90° (à direita).",
+  "A etiqueta é desenhada em {design} e sai rodada 90° no rolo de {size}. Depois de colada, fica na orientação escolhida.": "A etiqueta é desenhada em {design} e sai girada 90° no rolo de {size}. Depois de colada, fica na orientação escolhida.",
+  "Escolha o tamanho tal como a etiqueta está na impressora. Para ficar na outra orientação, escolha aqui Horizontal ou Vertical: a impressora roda o desenho.": "Escolha o tamanho do jeito que a etiqueta está na impressora. Para ficar na outra orientação, escolha aqui Horizontal ou Vertical: a impressora gira o desenho.",
 };

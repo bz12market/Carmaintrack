@@ -748,4 +748,13 @@ export default {
   "As suas mensagens": "Your messages",
   "A mensagem é demasiado longa (máximo 5000 caracteres).": "The message is too long (maximum 5000 characters).",
   "Já enviou muitas mensagens hoje. Tente de novo amanhã.": "You've sent a lot of messages today. Please try again tomorrow.",
+  "Desenho da etiqueta": "Label layout",
+  "Automático (vertical)": "Automatic (portrait)",
+  "Automático (horizontal)": "Automatic (landscape)",
+  "Horizontal": "Landscape",
+  "Vertical": "Portrait",
+  "A etiqueta é desenhada em {design} e sai rodada 90° no rolo de {size}. Depois de colada, fica na orientação escolhida.": "The label is designed at {design} and printed rotated 90° on the {size} roll. Once stuck on, it has the orientation you chose.",
+  "Escolha o tamanho tal como a etiqueta está na impressora. Para ficar na outra orientação, escolha aqui Horizontal ou Vertical: a impressora roda o desenho.": "Choose the size as the label sits in the printer. To get the other orientation, choose Landscape or Portrait here: the printer rotates the design.",
+  "Assim fica depois de colada. Na impressora sai rodada 90° (à direita).": "This is how it looks once stuck on. In the printer it comes out rotated 90° (on the right).",
+  "Na impressora ({size})": "In the printer ({size})",
 };

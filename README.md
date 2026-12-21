@@ -127,6 +127,13 @@ Para desligar um plano, muda `enabled` para `false`.
     Em **Personalizar → Tamanhos de etiqueta** acrescentam-se tamanhos
     personalizados (largura × altura em mm, mínimo 25 × 35 mm), guardados na
     oficina (`workshops.label_sizes`) e mostrados no grupo "Personalizados".
+  - **Desenho da etiqueta**: *Automático* (conforme o tamanho), *Horizontal*
+    ou *Vertical*. O tamanho é sempre o da etiqueta tal como está na
+    impressora. Se o desenho escolhido for o da outra orientação (p.ex. um
+    rolo de 50×30 mm na horizontal com uma etiqueta vertical), a etiqueta é
+    desenhada em 30×50 mm e sai rodada 90°. Depois de colada, fica na
+    orientação escolhida. Funciona na janela de impressão, na folha A4 e na
+    impressão direta.
   - **Cópias** por veículo, e descarregar só o QR em PNG.
 
   Todas as etiquetas mostram os **quilómetros e a data** da próxima revisão
@@ -252,8 +259,12 @@ Depois de mudar variáveis, faz **Redeploy** da produção.
    (Brevo, Resend, ...). O envio incluído no Supabase só serve para testes:
    envia muito poucos emails por hora.
 
-Para dar acesso sem pagamento (a tua própria conta, ou uma oficina de
-teste), corre no SQL Editor:
+**Conta de teste** (para usares a app como uma oficina, sem pagar): cria o
+utilizador em **Authentication → Users → Add user → Create new user** (com
+"Auto Confirm User") e corre `supabase/conta-de-teste.sql` no SQL Editor, com
+o teu email. Fica com a subscrição e o extra dos SMS ativos durante um ano.
+
+Para dar só a subscrição a uma conta que já existe, corre no SQL Editor:
 
 ```sql
 insert into subscriptions (user_id, status)
