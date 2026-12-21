@@ -74,11 +74,31 @@ export async function listPrinters() {
   return Array.isArray(found) ? found : [found].filter(Boolean);
 }
 
-/** Converte etiquetas já desenhadas na página em imagens PNG (base64) à resolução da impressora. */
-export async function labelsToImages(nodes, dpi) {
+/** Roda uma imagem PNG (data URL) 90° no sentido dos ponteiros do relógio. */
+async function rotate90(url) {
+  const img = new Image();
+  img.src = url;
+  await img.decode();
+  const canvas = document.createElement("canvas");
+  canvas.width = img.naturalHeight;
+  canvas.height = img.naturalWidth;
+  const ctx = canvas.getContext("2d");
+  ctx.translate(canvas.width, 0);
+  ctx.rotate(Math.PI / 2);
+  ctx.drawImage(img, 0, 0);
+  return canvas.toDataURL("image/png");
+}
+
+/**
+ * Converte etiquetas já desenhadas na página em imagens PNG (base64) à
+ * resolução da impressora. Com `rotate`, cada imagem é rodada 90° (desenho
+ * vertical num rolo horizontal, ou o contrário).
+ */
+export async function labelsToImages(nodes, dpi, rotate = false) {
   const images = [];
   for (const node of nodes) {
-    const url = await toPng(node, { pixelRatio: dpi / 96, backgroundColor: "#ffffff", skipFonts: true, cacheBust: false });
+    let url = await toPng(node, { pixelRatio: dpi / 96, backgroundColor: "#ffffff", skipFonts: true, cacheBust: false });
+    if (rotate) url = await rotate90(url);
     images.push(url.slice(url.indexOf(",") + 1));
   }
   return images;
@@ -103,13 +123,14 @@ export async function waitForLabels(container, timeout = 4000) {
 
 /**
  * Envia as etiquetas (nós .carmaintrack-label) diretamente para a impressora
- * configurada. Cada etiqueta é uma página do tamanho exato da etiqueta.
+ * configurada. Cada etiqueta é uma página do tamanho exato da etiqueta no rolo
+ * (`size`); com `rotate`, o desenho é rodado 90° para caber nela.
  */
-export async function printLabelsDirect(nodes, { size, mode, copies = 1 }) {
+export async function printLabelsDirect(nodes, { size, mode, copies = 1, rotate = false }) {
   const prefs = readPrintPrefs();
   if (!prefs.printer) throw new Error(t("Escolha a impressora de etiquetas em Personalizar → Impressão direta."));
   const qz = await connectQz();
-  const images = await labelsToImages(nodes, prefs.dpi);
+  const images = await labelsToImages(nodes, prefs.dpi, rotate);
   const config = qz.configs.create(prefs.printer, {
     size: { width: size.w, height: size.h },
     units: "mm",

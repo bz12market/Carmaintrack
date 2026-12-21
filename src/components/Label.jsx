@@ -23,6 +23,45 @@ export const LABEL_SIZES = [
 
 export const isVertical = (size) => size.h > size.w;
 
+/**
+ * Desenho da etiqueta face à posição dela no rolo. `size` é a etiqueta tal
+ * como está na impressora (largura × altura, no sentido em que o papel sai).
+ * layout: "auto" (desenho conforme o tamanho), "horizontal" ou "vertical".
+ * Se o desenho pedido não coincidir com a posição no rolo, a etiqueta é
+ * desenhada com as medidas trocadas (p.ex. 30 × 50 em vez de 50 × 30) e
+ * rodada 90° ao imprimir: depois de descolada, fica na orientação escolhida.
+ */
+export function labelLayout(size, layout = "auto") {
+  const want = layout === "horizontal" ? false : layout === "vertical" ? true : null;
+  const rotate = want !== null && size.w !== size.h && want !== isVertical(size);
+  return { rotate, design: rotate ? { ...size, w: size.h, h: size.w, name: `${size.h} × ${size.w} mm` } : size };
+}
+
+/**
+ * Etiqueta tal como sai da impressora: uma "página" com o tamanho do rolo e,
+ * lá dentro, o desenho (rodado 90° quando o desenho é na outra orientação).
+ */
+export function PrintedLabel({ size, layout, ...props }) {
+  const { rotate, design } = labelLayout(size, layout);
+  if (!rotate) return <Label size={size} {...props} />;
+  return (
+    <div className="printed-label relative overflow-hidden" style={{ width: mm(size.w), height: mm(size.h) }}>
+      <div
+        style={{
+          position: "absolute",
+          left: 0,
+          top: 0,
+          transformOrigin: "top left",
+          // Roda 90° no sentido dos ponteiros e volta a encostar ao canto.
+          transform: `translateX(${mm(size.w)}) rotate(90deg)`,
+        }}
+      >
+        <Label size={design} {...props} />
+      </div>
+    </div>
+  );
+}
+
 // Tamanhos personalizados, criados em Personalizar e guardados na oficina
 // (workshops.label_sizes = [{ w, h, name? }]).
 // Abaixo de 25 mm (lado menor) / 35 mm (lado maior) a matrícula, os km, a data

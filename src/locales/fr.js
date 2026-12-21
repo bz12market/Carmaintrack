@@ -748,4 +748,13 @@ export default {
   "As suas mensagens": "Vos messages",
   "A mensagem é demasiado longa (máximo 5000 caracteres).": "Le message est trop long (5000 caractères maximum).",
   "Já enviou muitas mensagens hoje. Tente de novo amanhã.": "Vous avez envoyé beaucoup de messages aujourd'hui. Réessayez demain.",
+  "Desenho da etiqueta": "Mise en page de l'étiquette",
+  "Automático (vertical)": "Automatique (portrait)",
+  "Automático (horizontal)": "Automatique (paysage)",
+  "Horizontal": "Paysage",
+  "Vertical": "Portrait",
+  "A etiqueta é desenhada em {design} e sai rodada 90° no rolo de {size}. Depois de colada, fica na orientação escolhida.": "L'étiquette est conçue en {design} et sort pivotée de 90° sur le rouleau de {size}. Une fois collée, elle a l'orientation choisie.",
+  "Escolha o tamanho tal como a etiqueta está na impressora. Para ficar na outra orientação, escolha aqui Horizontal ou Vertical: a impressora roda o desenho.": "Choisissez la taille telle que l'étiquette est placée dans l'imprimante. Pour l'autre orientation, choisissez ici Paysage ou Portrait : l'imprimante fait pivoter le dessin.",
+  "Assim fica depois de colada. Na impressora sai rodada 90° (à direita).": "Voici le rendu une fois collée. Dans l'imprimante, elle sort pivotée de 90° (à droite).",
+  "Na impressora ({size})": "Dans l'imprimante ({size})",
 };

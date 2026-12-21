@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { Check, AlertTriangle, Loader2, Printer, RefreshCw, ExternalLink } from "lucide-react";
 import { useStore } from "../lib/store.js";
-import Label, { allSizes } from "./Label.jsx";
+import Label, { allSizes, labelLayout } from "./Label.jsx";
 import { readLabelPrefs } from "../lib/labelPrefs.js";
 import { listPrinters, printLabelsDirect, readPrintPrefs, savePrintPrefs, waitForLabels } from "../lib/directPrint.js";
 import { Button, Field } from "./ui.jsx";
@@ -51,6 +51,7 @@ export default function PrintSetup() {
   const labelPrefs = readLabelPrefs();
   const sizes = allSizes(data.workshop);
   const size = sizes.find((s) => s.id === labelPrefs.size) || sizes[0];
+  const { rotate, design } = labelLayout(size, labelPrefs.layout);
   const sample = data.vehicles[0];
 
   async function testPrint() {
@@ -60,7 +61,7 @@ export default function PrintSetup() {
       // Espera que a etiqueta de teste seja desenhada fora do ecrã.
       await new Promise((r) => requestAnimationFrame(r));
       const nodes = await waitForLabels(testRef.current);
-      const { printer } = await printLabelsDirect(nodes, { size, mode: labelPrefs.mode, copies: 1 });
+      const { printer } = await printLabelsDirect(nodes, { size, mode: labelPrefs.mode, copies: 1, rotate });
       setState({ ok: t("Etiqueta de teste ({size}) enviada para {printer}.", { size: size.name, printer }) });
     } catch (err) {
       setState({ error: err.message || String(err) });
@@ -180,7 +181,7 @@ export default function PrintSetup() {
       {/* Etiqueta de teste, fora do ecrã, convertida em imagem para imprimir. */}
       {testing && sample && (
         <div ref={testRef} aria-hidden="true" style={{ position: "fixed", left: -10000, top: 0 }}>
-          <Label vehicle={sample} workshop={data.workshop} status={statuses[sample.id]} size={size} mode={labelPrefs.mode} />
+          <Label vehicle={sample} workshop={data.workshop} status={statuses[sample.id]} size={design} mode={labelPrefs.mode} />
         </div>
       )}
     </section>
