@@ -134,8 +134,9 @@ Para desligar um plano, muda `enabled` para `false`.
     desenhada em 30×50 mm e sai rodada 90°. Depois de colada, fica na
     orientação escolhida. Funciona na janela de impressão, na folha A4 e na
     impressão direta.
-  - **No topo da etiqueta**: *Logótipo e nome*, *Só o nome* ou *Só o
-    logótipo* (maior, útil nas etiquetas pequenas como 50×30 mm).
+  - **No topo da etiqueta**: só o *nome da oficina* ou só o *logótipo*
+    (maior, ocupa a largura disponível; útil nas etiquetas pequenas como
+    50×30 mm). O logótipo carrega-se em Personalizar.
   - **Imagem para a app da impressora**: gera um PNG com o tamanho exato
     da etiqueta (já rodado, se for o caso) para imprimir pela app da marca.
     É o caminho no telemóvel e com impressoras Bluetooth (Niimbot B1/B21,

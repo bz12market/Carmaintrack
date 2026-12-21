@@ -766,8 +766,6 @@ export default {
   "Na app da impressora (p.ex. NIIMBOT), crie uma etiqueta de {size}, insira a imagem e estique-a até ocupar a etiqueta toda.": "En la app de la impresora (p. ej. NIIMBOT), cree una etiqueta de {size}, inserte la imagen y estírela hasta ocupar toda la etiqueta.",
   "Imprima. A imagem já tem o tamanho exato e, se escolheu o desenho na outra orientação, já vem rodada.": "Imprima. La imagen ya tiene el tamaño exacto y, si eligió la otra orientación, ya viene girada.",
   "No topo da etiqueta": "En la parte superior",
-  "Logótipo e nome": "Logotipo y nombre",
-  "Só o nome": "Solo el nombre",
-  "Só o logótipo": "Solo el logotipo",
   "A oficina ainda não tem logótipo: aparece o nome.": "El taller aún no tiene logotipo: se muestra el nombre.",
+  "Logótipo": "Logotipo",
 };

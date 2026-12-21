@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import QRCode from "qrcode";
-import { Wrench } from "lucide-react";
 import { fmtDate, fmtKm, portalUrl, vehicleName } from "../lib/util.js";
 import { k, t } from "../lib/i18n.js";
 
@@ -166,38 +165,11 @@ function frameStyle({ w, h, mono, u }) {
   };
 }
 
-function LogoMark({ workshop, mono, size }) {
-  if (workshop.logo_url)
-    return (
-      <img
-        src={workshop.logo_url}
-        alt=""
-        style={{
-          width: mm(size),
-          height: mm(size),
-          objectFit: "contain",
-          borderRadius: mm(size * 0.17),
-          background: "#fff",
-          filter: mono ? "grayscale(1) contrast(1.4)" : "none",
-        }}
-      />
-    );
-  return (
-    <div
-      className="flex shrink-0 items-center justify-center"
-      style={{ width: mm(size), height: mm(size), borderRadius: mm(size * 0.17), background: mono ? "#000" : "var(--brand)" }}
-    >
-      <Wrench color="#fff" style={{ width: mm(size * 0.57), height: mm(size * 0.57) }} />
-    </div>
-  );
-}
-
 /**
- * Identificação da oficina no topo da etiqueta.
- * brand: "both" (logótipo e nome), "name" (só o nome) ou "logo" (só o
- * logótipo, maior). Sem logótipo carregado, "logo" mostra o nome.
+ * Identificação da oficina no topo da etiqueta: só o nome ("name") ou só o
+ * logótipo ("logo"). Sem logótipo carregado, "logo" mostra o nome.
  */
-function Brand({ workshop, brand = "both", mono, u, compact, sub, nameSize, logoMax, center }) {
+function Brand({ workshop, brand = "name", mono, u, compact, sub, nameSize, logoMax, center }) {
   const logo = workshop.logo_url;
   if (brand === "logo" && logo)
     return (
@@ -217,25 +189,16 @@ function Brand({ workshop, brand = "both", mono, u, compact, sub, nameSize, logo
         />
       </div>
     );
-  // Nas etiquetas pequenas, o logótipo (se houver) fica do tamanho do texto.
-  const mark = brand === "name" ? null : !compact ? (
-    <LogoMark workshop={workshop} mono={mono} size={7 * u} />
-  ) : logo ? (
-    <LogoMark workshop={workshop} mono={mono} size={nameSize * 1.9} />
-  ) : null;
   return (
-    <div className="flex w-full min-w-0 items-center" style={{ gap: mm(1.5 * u), justifyContent: center ? "center" : "flex-start" }}>
-      {mark}
-      <div className="min-w-0 text-left leading-tight">
-        <p className="truncate font-extrabold uppercase" style={{ fontSize: mm(nameSize) }}>
-          {workshop.name}
+    <div className="w-full min-w-0 leading-tight" style={{ textAlign: center ? "center" : "left" }}>
+      <p className="truncate font-extrabold uppercase" style={{ fontSize: mm(nameSize) }}>
+        {workshop.name}
+      </p>
+      {!compact && (
+        <p className="truncate" style={{ fontSize: mm(2 * u), color: sub }}>
+          {workshop.tagline || t("Histórico digital de revisões")}
         </p>
-        {!compact && (
-          <p className="truncate" style={{ fontSize: mm(2 * u), color: sub }}>
-            {workshop.tagline || t("Histórico digital de revisões")}
-          </p>
-        )}
-      </div>
+      )}
     </div>
   );
 }
