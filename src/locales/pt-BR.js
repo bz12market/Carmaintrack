@@ -287,4 +287,10 @@ export default {
   "Assim fica depois de colada. Na impressora sai rodada 90° (à direita).": "Assim fica depois de colada. Na impressora sai girada 90° (à direita).",
   "A etiqueta é desenhada em {design} e sai rodada 90° no rolo de {size}. Depois de colada, fica na orientação escolhida.": "A etiqueta é desenhada em {design} e sai girada 90° no rolo de {size}. Depois de colada, fica na orientação escolhida.",
   "Escolha o tamanho tal como a etiqueta está na impressora. Para ficar na outra orientação, escolha aqui Horizontal ou Vertical: a impressora roda o desenho.": "Escolha o tamanho do jeito que a etiqueta está na impressora. Para ficar na outra orientação, escolha aqui Horizontal ou Vertical: a impressora gira o desenho.",
+  "No telemóvel, o browser só imprime em impressoras Wi-Fi/AirPrint. Impressoras de etiquetas Bluetooth (Niimbot, Phomemo, ...) imprimem pela app da marca: toque em \"Imagem para a app da impressora\", guarde a imagem e abra-a nessa app.": "No celular, o navegador só imprime em impressoras Wi-Fi/AirPrint. Impressoras de etiquetas Bluetooth (Niimbot, Phomemo, ...) imprimem pelo app da marca: toque em \"Imagem para o app da impressora\", salve a imagem e abra-a nesse app.",
+  "Imagem para a app da impressora": "Imagem para o app da impressora",
+  "Partilhar / Guardar imagem": "Compartilhar / Salvar imagem",
+  "Guarde a imagem (\"Guardar imagem\" ou nos Ficheiros) ou envie-a diretamente para a app da impressora.": "Salve a imagem (\"Salvar imagem\" ou em Arquivos) ou envie-a direto para o app da impressora.",
+  "Na app da impressora (p.ex. NIIMBOT), crie uma etiqueta de {size}, insira a imagem e estique-a até ocupar a etiqueta toda.": "No app da impressora (ex.: NIIMBOT), crie uma etiqueta de {size}, insira a imagem e estique-a até ocupar a etiqueta toda.",
+  "Imprima. A imagem já tem o tamanho exato e, se escolheu o desenho na outra orientação, já vem rodada.": "Imprima. A imagem já tem o tamanho exato e, se escolheu o desenho na outra orientação, já vem girada.",
 };

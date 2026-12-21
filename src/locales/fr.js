@@ -757,4 +757,12 @@ export default {
   "Escolha o tamanho tal como a etiqueta está na impressora. Para ficar na outra orientação, escolha aqui Horizontal ou Vertical: a impressora roda o desenho.": "Choisissez la taille telle que l'étiquette est placée dans l'imprimante. Pour l'autre orientation, choisissez ici Paysage ou Portrait : l'imprimante fait pivoter le dessin.",
   "Assim fica depois de colada. Na impressora sai rodada 90° (à direita).": "Voici le rendu une fois collée. Dans l'imprimante, elle sort pivotée de 90° (à droite).",
   "Na impressora ({size})": "Dans l'imprimante ({size})",
+  "Imagem para a app da impressora": "Image pour l'app de l'imprimante",
+  "No telemóvel, o browser só imprime em impressoras Wi-Fi/AirPrint. Impressoras de etiquetas Bluetooth (Niimbot, Phomemo, ...) imprimem pela app da marca: toque em \"Imagem para a app da impressora\", guarde a imagem e abra-a nessa app.": "Sur un téléphone, le navigateur n'imprime que sur des imprimantes Wi-Fi/AirPrint. Les imprimantes d'étiquettes Bluetooth (Niimbot, Phomemo, ...) impriment via l'app de la marque : touchez « Image pour l'app de l'imprimante », enregistrez l'image et ouvrez-la dans cette app.",
+  "Imagem pronta ({size})": "Image prête ({size})",
+  "{n} imagens prontas ({size})": "{n} images prêtes ({size})",
+  "Partilhar / Guardar imagem": "Partager / Enregistrer l'image",
+  "Guarde a imagem (\"Guardar imagem\" ou nos Ficheiros) ou envie-a diretamente para a app da impressora.": "Enregistrez l'image (« Enregistrer l'image » ou dans Fichiers) ou envoyez-la directement à l'app de l'imprimante.",
+  "Na app da impressora (p.ex. NIIMBOT), crie uma etiqueta de {size}, insira a imagem e estique-a até ocupar a etiqueta toda.": "Dans l'app de l'imprimante (p. ex. NIIMBOT), créez une étiquette de {size}, insérez l'image et étirez-la pour remplir toute l'étiquette.",
+  "Imprima. A imagem já tem o tamanho exato e, se escolheu o desenho na outra orientação, já vem rodada.": "Imprimez. L'image a déjà la taille exacte et, si vous avez choisi l'autre orientation, elle est déjà pivotée.",
 };

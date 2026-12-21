@@ -757,4 +757,12 @@ export default {
   "Escolha o tamanho tal como a etiqueta está na impressora. Para ficar na outra orientação, escolha aqui Horizontal ou Vertical: a impressora roda o desenho.": "Elija el tamaño tal como está la etiqueta en la impresora. Para que quede en la otra orientación, elija aquí Horizontal o Vertical: la impresora gira el diseño.",
   "Assim fica depois de colada. Na impressora sai rodada 90° (à direita).": "Así queda una vez pegada. En la impresora sale girada 90° (a la derecha).",
   "Na impressora ({size})": "En la impresora ({size})",
+  "Imagem para a app da impressora": "Imagen para la app de la impresora",
+  "No telemóvel, o browser só imprime em impressoras Wi-Fi/AirPrint. Impressoras de etiquetas Bluetooth (Niimbot, Phomemo, ...) imprimem pela app da marca: toque em \"Imagem para a app da impressora\", guarde a imagem e abra-a nessa app.": "En el móvil, el navegador solo imprime en impresoras Wi-Fi/AirPrint. Las impresoras de etiquetas Bluetooth (Niimbot, Phomemo, ...) imprimen con la app de la marca: toque en \"Imagen para la app de la impresora\", guarde la imagen y ábrala en esa app.",
+  "Imagem pronta ({size})": "Imagen lista ({size})",
+  "{n} imagens prontas ({size})": "{n} imágenes listas ({size})",
+  "Partilhar / Guardar imagem": "Compartir / Guardar imagen",
+  "Guarde a imagem (\"Guardar imagem\" ou nos Ficheiros) ou envie-a diretamente para a app da impressora.": "Guarde la imagen (\"Guardar imagen\" o en Archivos) o envíela directamente a la app de la impresora.",
+  "Na app da impressora (p.ex. NIIMBOT), crie uma etiqueta de {size}, insira a imagem e estique-a até ocupar a etiqueta toda.": "En la app de la impresora (p. ej. NIIMBOT), cree una etiqueta de {size}, inserte la imagen y estírela hasta ocupar toda la etiqueta.",
+  "Imprima. A imagem já tem o tamanho exato e, se escolheu o desenho na outra orientação, já vem rodada.": "Imprima. La imagen ya tiene el tamaño exacto y, si eligió la otra orientación, ya viene girada.",
 };

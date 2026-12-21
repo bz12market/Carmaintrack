@@ -757,4 +757,12 @@ export default {
   "Escolha o tamanho tal como a etiqueta está na impressora. Para ficar na outra orientação, escolha aqui Horizontal ou Vertical: a impressora roda o desenho.": "Wählen Sie die Größe so, wie das Etikett im Drucker liegt. Für die andere Ausrichtung wählen Sie hier Quer oder Hochkant: Der Drucker dreht das Motiv.",
   "Assim fica depois de colada. Na impressora sai rodada 90° (à direita).": "So sieht es aufgeklebt aus. Im Drucker kommt es um 90° gedreht heraus (rechts).",
   "Na impressora ({size})": "Im Drucker ({size})",
+  "Imagem para a app da impressora": "Bild für die Drucker-App",
+  "No telemóvel, o browser só imprime em impressoras Wi-Fi/AirPrint. Impressoras de etiquetas Bluetooth (Niimbot, Phomemo, ...) imprimem pela app da marca: toque em \"Imagem para a app da impressora\", guarde a imagem e abra-a nessa app.": "Auf dem Handy druckt der Browser nur auf WLAN-/AirPrint-Drucker. Bluetooth-Etikettendrucker (Niimbot, Phomemo, ...) drucken über die App des Herstellers: Tippen Sie auf „Bild für die Drucker-App“, speichern Sie das Bild und öffnen Sie es in dieser App.",
+  "Imagem pronta ({size})": "Bild bereit ({size})",
+  "{n} imagens prontas ({size})": "{n} Bilder bereit ({size})",
+  "Partilhar / Guardar imagem": "Teilen / Bild speichern",
+  "Guarde a imagem (\"Guardar imagem\" ou nos Ficheiros) ou envie-a diretamente para a app da impressora.": "Speichern Sie das Bild („Bild sichern“ oder in Dateien) oder senden Sie es direkt an die Drucker-App.",
+  "Na app da impressora (p.ex. NIIMBOT), crie uma etiqueta de {size}, insira a imagem e estique-a até ocupar a etiqueta toda.": "Erstellen Sie in der Drucker-App (z. B. NIIMBOT) ein Etikett mit {size}, fügen Sie das Bild ein und ziehen Sie es auf die ganze Etikettenfläche.",
+  "Imprima. A imagem já tem o tamanho exato e, se escolheu o desenho na outra orientação, já vem rodada.": "Drucken. Das Bild hat bereits die genaue Größe und ist, falls Sie die andere Ausrichtung gewählt haben, schon gedreht.",
 };

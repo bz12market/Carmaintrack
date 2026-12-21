@@ -757,4 +757,12 @@ export default {
   "Escolha o tamanho tal como a etiqueta está na impressora. Para ficar na outra orientação, escolha aqui Horizontal ou Vertical: a impressora roda o desenho.": "Choose the size as the label sits in the printer. To get the other orientation, choose Landscape or Portrait here: the printer rotates the design.",
   "Assim fica depois de colada. Na impressora sai rodada 90° (à direita).": "This is how it looks once stuck on. In the printer it comes out rotated 90° (on the right).",
   "Na impressora ({size})": "In the printer ({size})",
+  "Imagem para a app da impressora": "Image for the printer app",
+  "No telemóvel, o browser só imprime em impressoras Wi-Fi/AirPrint. Impressoras de etiquetas Bluetooth (Niimbot, Phomemo, ...) imprimem pela app da marca: toque em \"Imagem para a app da impressora\", guarde a imagem e abra-a nessa app.": "On a phone, the browser only prints to Wi-Fi/AirPrint printers. Bluetooth label printers (Niimbot, Phomemo, ...) print through the brand's app: tap \"Image for the printer app\", save the image and open it in that app.",
+  "Imagem pronta ({size})": "Image ready ({size})",
+  "{n} imagens prontas ({size})": "{n} images ready ({size})",
+  "Partilhar / Guardar imagem": "Share / Save image",
+  "Guarde a imagem (\"Guardar imagem\" ou nos Ficheiros) ou envie-a diretamente para a app da impressora.": "Save the image (\"Save Image\" or to Files) or send it straight to the printer app.",
+  "Na app da impressora (p.ex. NIIMBOT), crie uma etiqueta de {size}, insira a imagem e estique-a até ocupar a etiqueta toda.": "In the printer app (e.g. NIIMBOT), create a {size} label, insert the image and stretch it to fill the whole label.",
+  "Imprima. A imagem já tem o tamanho exato e, se escolheu o desenho na outra orientação, já vem rodada.": "Print. The image already has the exact size and, if you chose the other orientation, it is already rotated.",
 };
