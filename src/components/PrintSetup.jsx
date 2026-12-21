@@ -181,7 +181,7 @@ export default function PrintSetup() {
       {/* Etiqueta de teste, fora do ecrã, convertida em imagem para imprimir. */}
       {testing && sample && (
         <div ref={testRef} aria-hidden="true" style={{ position: "fixed", left: -10000, top: 0 }}>
-          <Label vehicle={sample} workshop={data.workshop} status={statuses[sample.id]} size={design} mode={labelPrefs.mode} />
+          <Label vehicle={sample} workshop={data.workshop} status={statuses[sample.id]} size={design} mode={labelPrefs.mode} brand={labelPrefs.brand} />
         </div>
       )}
     </section>

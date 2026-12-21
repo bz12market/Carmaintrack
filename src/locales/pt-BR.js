@@ -293,4 +293,7 @@ export default {
   "Guarde a imagem (\"Guardar imagem\" ou nos Ficheiros) ou envie-a diretamente para a app da impressora.": "Salve a imagem (\"Salvar imagem\" ou em Arquivos) ou envie-a direto para o app da impressora.",
   "Na app da impressora (p.ex. NIIMBOT), crie uma etiqueta de {size}, insira a imagem e estique-a até ocupar a etiqueta toda.": "No app da impressora (ex.: NIIMBOT), crie uma etiqueta de {size}, insira a imagem e estique-a até ocupar a etiqueta toda.",
   "Imprima. A imagem já tem o tamanho exato e, se escolheu o desenho na outra orientação, já vem rodada.": "Imprima. A imagem já tem o tamanho exato e, se escolheu o desenho na outra orientação, já vem girada.",
+  "Logótipo e nome": "Logotipo e nome",
+  "Só o logótipo": "Só o logotipo",
+  "A oficina ainda não tem logótipo: aparece o nome.": "A oficina ainda não tem logotipo: aparece o nome.",
 };
